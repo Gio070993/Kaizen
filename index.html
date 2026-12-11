@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+
+<html lang="it">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<meta name="theme-color" content="#243b32">
+
+<title>Kaizen</title>
+
+<style>
+
+:root{--green:#243b32;--paper:#f5f3ec;--gold:#c49a55;--muted:#777}
+
+*{box-sizing:border-box}
+
+body{margin:0;background:var(--paper);color:#26342d;font-family:Arial,sans-serif}
+
+header{background:var(--green);color:white;padding:28px 20px 24px}
+
+header small{letter-spacing:3px;color:#d8c49e}
+
+header h1{font-family:Georgia,serif;font-size:36px;margin:12px 0 5px}
+
+header p{margin:0;color:#d9dfd9}
+
+main{max-width:650px;margin:auto;padding:20px}
+
+nav{display:flex;gap:8px;overflow:auto;margin-bottom:20px}
+
+nav button{border:0;background:#e6e2d8;padding:11px 15px;border-radius:20px;white-space:nowrap}
+
+nav button.active{background:var(--green);color:white}
+
+h2{font-family:Georgia,serif;font-weight:normal}
+
+.card{background:white;border-radius:15px;padding:17px;margin:12px 0;box-shadow:0 2px 10px #0000000a}
+
+.item{display:flex;align-items:center;gap:12px}
+
+.item .emoji{font-size:27px}
+
+.item .info{flex:1}
+
+.muted{color:var(--muted);font-size:13px}
+
+.progress{height:7px;background:#eee;border-radius:10px;margin:10px 0}
+
+.progress span{display:block;height:100%;background:#78917d;border-radius:10px}
+
+button,.action{cursor:pointer}
+
+.primary{background:var(--green);color:white;border:0;padding:12px 16px;border-radius:10px}
+
+input,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:9px;margin:7px 0 12px;font:inherit;background:#fff}
+
+textarea{min-height:110px}
+
+.stat{font-size:26px;font-weight:bold;color:var(--green)}
+
+.hidden{display:none}
+
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+ <small>IL TUO CAMMINO</small>
+
+ <h1>Kaizen</h1>
+
+ <p>Small steps. A better life.</p>
+
+</header>
+
+<main>
+
+ <nav>
+
+  <button class="active" data-tab="home">Percorsi</button>
+
+  <button data-tab="stats">Statistiche</button>
+
+  <button data-tab="diary">Diario</button>
+
+ </nav>
+
+ <section id="home">
+
+  <h2>I tuoi percorsi</h2>
+
+  <p class="muted">Ogni piccolo passo conta.</p>
+
+  <div id="paths"></div>
+
+ </section>
+
+ <section id="stats" class="hidden">
+
+  <h2>La tua crescita</h2>
+
+  <div class="card">
+
+   <div class="muted">Attività registrate</div>
+
+   <div class="stat" id="total">0</div>
+
+  </div>
+
+  <div class="card">
+
+   <div class="muted">Questa settimana</div>
+
+   <div class="stat" id="week">0</div>
+
+  </div>
+
+  <div class="card">
+
+   <h3>Attività per percorso</h3>
+
+   <div id="breakdown"></div>
+
+  </div>
+
+ </section>
+
+ <section id="diary" class="hidden">
+
+  <h2>Diario personale</h2>
+
+  <p class="muted">Scrivi pensieri, idee e riflessioni.</p>
+
+  <div class="card">
+
+   <label for="entry">Il tuo pensiero di oggi</label>
+
+   <textarea id="entry" placeholder="Oggi ho imparato..."></textarea>
+
+   <button class="primary" id="saveDiary">Salva nel diario</button>
+
+  </div>
+
+  <div id="entries"></div>
+
+ </section>
+
+</main>
+
+<footer>KAIZEN · Crescere un passo alla volta</footer>
+
+<script>
+
+const names=[
+
+ {id:"german",name:"Tedesco",emoji:"🇩🇪"},
+
+ {id:"tai",name:"Tai Chi",emoji:"☯️"},
+
+ {id:"paint",name:"Pittura",emoji:"🎨"},
+
+ {id:"med",name:"Meditazione",emoji:"🧘"}
+
+];
+
+let data=JSON.parse(localStorage.getItem("kaizenData")||'{"sessions":[],"diary":[]}');
+
+function save(){localStorage.setItem("kaizenData",JSON.stringify(data))}
+
+function render(){
+
+ document.getElementById("paths").innerHTML=names.map(p=>{
+
+ let count=data.sessions.filter(s=>s.id===p.id).length;
+
+ return `<div class="card"><div class="item"><div class="emoji">${p.emoji}</div><div class="info"><b>${p.name}</b><div class="muted">${count} attività completate</div></div><button class="primary" onclick="add('${p.id}')">+ Registra</button></div><div class="progress"><span style="width:${Math.min(count*10,100)}%"></span></div></div>`;
+
+ }).join("");
+
+ document.getElementById("total").textContent=data.sessions.length;
+
+ const monday=new Date();monday.setHours(0,0,0,0);monday.setDate(monday.getDate()-(monday.getDay()+6)%7);
+
+ document.getElementById("week").textContent=data.sessions.filter(s=>new Date(s.date)>=monday).length;
+
+ document.getElementById("breakdown").innerHTML=names.map(p=>`<p>${p.emoji} ${p.name}: <b>${data.sessions.filter(s=>s.id===p.id).length}</b></p>`).join("");
+
+ document.getElementById("entries").innerHTML=data.diary.slice().reverse().map(e=>`<div class="card"><b>${e.date}</b><p>${escapeText(e.text)}</p></div>`).join("");
+
+}
+
+function add(id){
+
+ data.sessions.push({id,date:new Date().toISOString()});save();render();
+
+}
+
+function escapeText(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{
+
+ document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+
+ b.classList.add("active");
+
+ document.querySelectorAll("main section").forEach(x=>x.classList.add("hidden"));
+
+ document.getElementById(b.dataset.tab).classList.remove("hidden");
+
+}));
+
+document.getElementById("saveDiary").addEventListener("click",()=>{
+
+ const box=document.getElementById("entry");
+
+ if(!box.value.trim())return;
+
+ data.diary.push({date:new Date().toLocaleDateString("it-IT"),text:box.value.trim()});
+
+ box.value="";save();render();
+
+});
+
+render();
+
+</script>
+
+</body>
+
+</html>
