@@ -1,322 +1,79 @@
-
 <!DOCTYPE html>
 <html lang="it">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#243b32">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#243b32">
 <title>Kaizen</title>
 <style>
-:root{--green:#243b32;--paper:#f5f3ec;--gold:#c49a55;--muted:#777}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:#26342d;font-family:Arial,sans-serif}
-header{background:var(--green);color:white;padding:28px 20px 24px}
-header small{letter-spacing:3px;color:#d8c49e}
-header h1{font-family:Georgia,serif;font-size:36px;margin:12px 0 5px}
-header p{margin:0;color:#d9dfd9}
-main{max-width:700px;margin:auto;padding:20px}
-nav{display:flex;gap:8px;overflow:auto;margin-bottom:20px}
-nav button,.secondary{border:0;background:#e6e2d8;padding:11px 15px;border-radius:20px;white-space:nowrap;color:#26342d}
-nav button.active{background:var(--green);color:white}
-h2{font-family:Georgia,serif;font-weight:normal}
-h3{margin-top:8px}
-.card{background:white;border-radius:15px;padding:17px;margin:12px 0;box-shadow:0 2px 10px #0000000a}
-.item{display:flex;align-items:center;gap:12px}
-.item .emoji{font-size:27px}
-.item .info{flex:1}
-.muted{color:var(--muted);font-size:13px}
-.progress{height:7px;background:#eee;border-radius:10px;margin:10px 0;overflow:hidden}
-.progress span{display:block;height:100%;background:#78917d;border-radius:10px}
-button,.action{cursor:pointer}
-.primary{background:var(--green);color:white;border:0;padding:12px 16px;border-radius:10px}
-.smallbtn{padding:9px 11px;font-size:13px}
-input,textarea,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:9px;margin:7px 0 12px;font:inherit;background:#fff}
-textarea{min-height:110px}
-.stat{font-size:26px;font-weight:bold;color:var(--green)}
-.hidden{display:none!important}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
-.pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#eee9df;font-size:12px;color:#514a3d}
-.movement{border:1px solid #eee9df;border-radius:12px;padding:13px;margin:10px 0;background:#fff}
-.movement h4{margin:0 0 6px}
-.movement p{margin:6px 0 10px}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.row select{flex:1;min-width:170px;margin:4px 0}
-a{color:#315c49}
-.back{background:none;border:0;color:#315c49;padding:6px 0;font-weight:bold}
-.note{background:#f3efe5;border-left:3px solid var(--gold);padding:11px 13px;border-radius:7px;font-size:13px;line-height:1.45}
-.stage{margin-top:20px}
-@media(max-width:430px){main{padding:15px}.item{flex-wrap:wrap}.item .info{min-width:120px}}
-</style>
-</head>
+:root{--green:#243b32;--green2:#78917d;--paper:#f5f3ec;--gold:#c49a55;--muted:#777;--blue:#4779b8;--purple:#9270b5;--orange:#c58b43;--red:#b85b50}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:#26342d;font-family:Arial,sans-serif}header{background:var(--green);color:white;padding:24px 18px 20px}header small{letter-spacing:3px;color:#d8c49e}header h1{font-family:Georgia,serif;font-size:34px;margin:10px 0 4px}header p{margin:0;color:#d9dfd9}main{max-width:760px;margin:auto;padding:16px}nav{display:flex;gap:7px;overflow:auto;margin-bottom:18px;padding-bottom:4px}nav button,.secondary{border:0;background:#e6e2d8;padding:10px 13px;border-radius:20px;white-space:nowrap;color:#26342d}nav button.active{background:var(--green);color:white}h2{font-family:Georgia,serif;font-weight:normal;margin:10px 0}h3{margin:7px 0 12px}.card{background:white;border-radius:15px;padding:16px;margin:11px 0;box-shadow:0 2px 10px #0000000a}.muted{color:var(--muted);font-size:13px}.tiny{font-size:11px;color:var(--muted)}.progress{height:7px;background:#eee;border-radius:10px;margin:10px 0;overflow:hidden}.progress span{display:block;height:100%;background:var(--green2);border-radius:10px}.primary{background:var(--green);color:white;border:0;padding:11px 15px;border-radius:10px}.secondary{cursor:pointer}.smallbtn{padding:8px 10px;font-size:13px}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.item{display:flex;align-items:center;gap:11px}.emoji{font-size:26px}.info{flex:1;min-width:110px}button{cursor:pointer;font:inherit}input,textarea,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:9px;margin:7px 0 12px;font:inherit;background:#fff}textarea{min-height:90px}label{font-size:14px;font-weight:600}.stat{font-size:25px;font-weight:bold;color:var(--green)}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{background:#f7f7f3;border-radius:12px;padding:12px}.metric .stat{font-size:23px}.hidden{display:none!important}.pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#eee9df;font-size:12px;color:#514a3d}.note{background:#f3efe5;border-left:3px solid var(--gold);padding:11px 13px;border-radius:7px;font-size:13px;line-height:1.45}.movement{border:1px solid #eee9df;border-radius:12px;padding:13px;margin:10px 0;background:#fff}.movement h4{margin:0 0 6px}.movement p{margin:6px 0 10px}.stage{margin-top:18px}a{color:#315c49}.back{background:none;border:0;color:#315c49;padding:6px 0;font-weight:bold}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.day{background:#f5f4ef;min-height:58px;border-radius:8px;padding:5px;font-size:12px}.day.today{outline:2px solid var(--gold)}.day .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin:2px}.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--muted)}.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}.question{padding:12px 0;border-bottom:1px solid #eee}.question p{margin:4px 0 9px}.option{display:flex;align-items:flex-start;gap:8px;font-weight:normal;margin:7px 0}.option input{width:auto;margin:2px 0}.answer{margin-bottom:3px}.timer{font-size:27px;font-weight:bold;color:var(--green);font-variant-numeric:tabular-nums}.chartwrap{width:100%;overflow:hidden}.chartwrap svg{width:100%;height:auto;display:block}.linekey{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#555}.linekey span{white-space:nowrap}.linekey i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}.tabsmall{font-size:12px;color:var(--muted)}footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
+@media(max-width:440px){main{padding:13px}.day{min-height:50px;padding:4px;font-size:11px}.grid2{gap:7px}.card{padding:14px}}
+</style></head>
 <body>
-<header>
- <small>IL TUO CAMMINO</small>
- <h1>Kaizen</h1>
- <p>Small steps. A better life.</p>
-</header>
+<header><small>IL TUO CAMMINO</small><h1>Kaizen</h1><p>Small steps. A better life.</p></header>
 <main>
- <nav>
-  <button class="active" data-tab="home">Percorsi</button>
-  <button data-tab="stats">Statistiche</button>
-  <button data-tab="diary">Diario</button>
- </nav>
-
- <section id="home">
-  <h2>I tuoi percorsi</h2>
-  <p class="muted">Ogni piccolo passo conta.</p>
-  <div id="paths"></div>
- </section>
-
- <section id="taiPage" class="hidden">
-  <button class="back" id="backHome">← Torna ai percorsi</button>
-  <h2>Tai Chi Chuan · Stile Yang</h2>
-  <p class="muted">Primo obiettivo: imparare e consolidare la forma semplificata 24 movimenti.</p>
-
-  <div class="card">
-   <div class="row" style="justify-content:space-between">
-    <b>Progresso della forma</b>
-    <span id="taiCount" class="pill">0 / 24 consolidati</span>
-   </div>
-   <div class="progress"><span id="taiBar" style="width:0%"></span></div>
-   <p class="muted">Studia con calma. Se un movimento non è stabile, riportalo a "Da ripassare": tornare alle basi fa parte dell'apprendimento.</p>
-  </div>
-
-  <div class="note">
-   I video aprono una ricerca YouTube per il singolo movimento, non una lezione selezionata o verificata. Per imparare la forma completa, confronta la sequenza con un insegnante qualificato e mantieni movimenti confortevoli, senza forzare articolazioni o equilibrio.
-  </div>
-
-  <div id="taiLessons"></div>
-
-  <div class="card">
-   <h3>Verifica della forma</h3>
-   <p>Quando hai studiato tutti i movimenti, prova a eseguire la sequenza completa senza fermarti. Valuta memoria, equilibrio, trasferimento del peso e fluidità.</p>
-   <label for="taiReflection" class="muted">Com'è andata? Cosa vuoi migliorare?</label>
-   <textarea id="taiReflection" placeholder="Per esempio: ricordo la sequenza, ma devo lavorare sul trasferimento del peso..."></textarea>
-   <button class="primary" id="saveTaiReflection">Salva riflessione</button>
-   <p id="taiSaved" class="muted" aria-live="polite"></p>
-  </div>
- </section>
-
- <section id="stats" class="hidden">
-  <h2>La tua crescita</h2>
-  <div class="card">
-   <div class="muted">Attività registrate</div>
-   <div class="stat" id="total">0</div>
-  </div>
-  <div class="card">
-   <div class="muted">Questa settimana</div>
-   <div class="stat" id="week">0</div>
-  </div>
-  <div class="card">
-   <h3>Attività per percorso</h3>
-   <div id="breakdown"></div>
-  </div>
- </section>
-
- <section id="diary" class="hidden">
-  <h2>Diario personale</h2>
-  <p class="muted">Scrivi pensieri, idee e riflessioni.</p>
-  <div class="card">
-   <label for="entry">Il tuo pensiero di oggi</label>
-   <textarea id="entry" placeholder="Oggi ho imparato..."></textarea>
-   <button class="primary" id="saveDiary">Salva nel diario</button>
-  </div>
-  <div id="entries"></div>
- </section>
-</main>
-
-<footer>KAIZEN · Crescere un passo alla volta</footer>
-
+<nav id="nav"><button class="active" data-tab="home">Panoramica</button><button data-tab="paths">Percorsi</button><button data-tab="calendarPage">Calendario</button><button data-tab="stats">Progressi</button><button data-tab="diary">Diario</button></nav>
+<section id="home">
+ <div class="row between"><div><h2>Il tuo percorso</h2><p class="muted">Piccoli passi, con continuità.</p></div><span class="pill" id="todayLabel"></span></div>
+ <div class="grid2" id="dashboardMetrics"></div>
+ <div class="card"><div class="row between"><h3>Questa settimana</h3><span class="pill" id="weekCount">0 attività</span></div><div id="weekSummary" class="muted">Registra una pratica per iniziare a vedere i tuoi progressi.</div></div>
+ <div class="card"><div class="row between"><h3>Prossimo passo</h3><span class="pill">Kaizen</span></div><p id="nextStep" class="muted">Scegli un percorso e dedica un piccolo momento alla pratica.</p><button class="primary smallbtn" onclick="showTab('paths')">Vai ai percorsi</button></div>
+ <div class="card"><h3>Andamento delle attività</h3><p class="muted">Numero di pratiche registrate per settimana. Le linee mostrano frequenza, non qualità.</p><div id="dashboardChart" class="chartwrap"></div><div id="chartLegend" class="linekey"></div></div>
+</section>
+<section id="paths" class="hidden"><h2>I tuoi percorsi</h2><p class="muted">Registra una sessione oppure apri la lezione dedicata.</p><div id="pathsList"></div></section>
+<section id="calendarPage" class="hidden"><div class="row between"><button class="secondary smallbtn" id="prevMonth">←</button><h2 id="monthTitle"></h2><button class="secondary smallbtn" id="nextMonth">→</button></div><div class="calendar" id="calendar"></div><div class="legend" style="margin-top:12px"><span><i style="background:#4779b8"></i>Tedesco</span><span><i style="background:#16a36a"></i>Tai Chi</span><span><i style="background:#c58b43"></i>Pittura</span><span><i style="background:#9270b5"></i>Meditazione</span></div><div class="card"><h3>Attività del giorno selezionato</h3><div id="selectedDay" class="muted">Seleziona un giorno del calendario.</div></div></section>
+<section id="stats" class="hidden"><h2>Le tue statistiche</h2><div class="grid2" id="statsMetrics"></div><div class="card"><h3>Frequenza settimanale</h3><p class="muted">Quante sessioni hai registrato in ogni percorso.</p><div id="statsChart" class="chartwrap"></div><div id="statsLegend" class="linekey"></div></div><div class="card"><h3>Tedesco · andamento delle verifiche</h3><p class="muted">Punteggio delle domande a risposta chiusa. Traduzioni e testo vengono valutati separatamente in ChatGPT.</p><div id="germanChart" class="chartwrap"></div><div id="germanHistory" class="muted"></div></div><div class="card"><h3>Tai Chi · forma Yang 24</h3><div id="taiStats"></div></div></section>
+<section id="diary" class="hidden"><h2>Diario personale</h2><p class="muted">Scrivi pensieri, idee e riflessioni. Non serve essere produttivi: puoi anche raccontare come ti senti.</p><div class="card"><label for="entry">Il tuo pensiero</label><textarea id="entry" placeholder="Oggi ho imparato..."></textarea><button class="primary" id="saveDiary">Salva nel diario</button></div><div id="entries"></div></section>
+<section id="taiPage" class="hidden"><button class="back" onclick="showTab('paths')">← Torna ai percorsi</button><h2>Tai Chi Chuan · Stile Yang</h2><p class="muted">Primo obiettivo: imparare e consolidare la forma semplificata 24 movimenti.</p><div class="card"><div class="row between"><b>Progresso della forma</b><span id="taiCount" class="pill">0 / 24 consolidati</span></div><div class="progress"><span id="taiBar" style="width:0%"></span></div><p class="muted">Se un movimento non è stabile, riportalo a "Da ripassare".</p></div><div class="note">I collegamenti aprono una ricerca YouTube, non una lezione selezionata o verificata. Per imparare la forma completa, confronta la sequenza con un insegnante qualificato.</div><div id="taiLessons"></div><div class="card"><h3>Verifica della forma</h3><p>Valuta memoria, equilibrio, trasferimento del peso e fluidità.</p><textarea id="taiReflection" placeholder="Com'è andata? Cosa vuoi migliorare?"></textarea><button class="primary" id="saveTaiReflection">Salva riflessione</button><p id="taiSaved" class="muted"></p></div></section>
+<section id="germanPage" class="hidden"><button class="back" onclick="showTab('paths')">← Torna ai percorsi</button><h2>Tedesco · percorso verso B1/B2</h2><div class="note">Obiettivo indicativo: costruire un B1 solido in circa un anno e valutare l'avvicinamento al B2 in base ai risultati. Le verifiche di Kaizen non sono certificazioni ufficiali.</div><div class="card"><div class="row between"><b>Verifica diagnostica A1</b><span class="pill">35 minuti</span></div><p class="muted">15 domande automatiche, 5 traduzioni e una breve produzione scritta. Le risposte aperte saranno corrette insieme a ChatGPT.</p><div id="germanLast" class="muted">Nessuna verifica completata.</div><button class="primary" id="startTest">Inizia la verifica</button></div><div class="card"><h3>Le tue aree da rinforzare</h3><div id="weakTopics" class="muted">Completa la prima verifica per individuare gli argomenti da ripassare.</div></div><div id="testArea" class="hidden"></div></section>
+</main><footer>KAIZEN · Crescere un passo alla volta</footer>
 <script>
-const names=[
- {id:"german",name:"Tedesco",emoji:"🇩🇪"},
- {id:"tai",name:"Tai Chi",emoji:"☯️"},
- {id:"paint",name:"Pittura",emoji:"🎨"},
- {id:"med",name:"Meditazione",emoji:"🧘"}
-];
-
-const movements=[
- ["Preparazione","Preparazione (起势, Qǐshì)"],
- ["Separare la criniera del cavallo selvaggio","左右野马分鬃"],
- ["La gru bianca spiega le ali","白鹤亮翅"],
- ["Spazzolare il ginocchio e spingere","左右搂膝拗步"],
- ["Suonare il liuto","手挥琵琶"],
- ["Respingere, rotolare indietro, premere e spingere","倒卷肱"],
- ["Afferrare la coda del passero a sinistra","左揽雀尾"],
- ["Afferrare la coda del passero a destra","右揽雀尾"],
- ["Frusta singola","单鞭"],
- ["Mani come nuvole","云手"],
- ["Frusta singola","单鞭"],
- ["Accarezzare il collo del cavallo","高探马"],
- ["Calcio con il tallone destro","右蹬脚"],
- ["Colpire le orecchie con i pugni","双峰贯耳"],
- ["Girare e calcio con il tallone sinistro","转身左蹬脚"],
- ["Serpente che striscia e gallo d'oro","左下势独立"],
- ["Serpente che striscia e gallo d'oro","右下势独立"],
- ["La ragazza di giada lavora al telaio","玉女穿梭"],
- ["Ago in fondo al mare","海底针"],
- ["Ventaglio attraverso la schiena","闪通臂"],
- ["Girare, deviare, parare e pugno","转身搬拦捶"],
- ["Apparentemente chiudere","如封似闭"],
- ["Mani incrociate","十字手"],
- ["Chiusura","收势"]
-];
-
-const defaultData={sessions:[],diary:[]};
-let data;
-try{
- data=JSON.parse(localStorage.getItem("kaizenData")||"null")||defaultData;
-}catch(e){data=defaultData}
-
-if(!Array.isArray(data.sessions))data.sessions=[];
-if(!Array.isArray(data.diary))data.diary=[];
-
-let taiProgress={};
-try{
- taiProgress=JSON.parse(localStorage.getItem("kaizenTaiProgress")||"{}")||{};
-}catch(e){taiProgress={}}
-
-let taiReflection=localStorage.getItem("kaizenTaiReflection")||"";
-
-function save(){
- localStorage.setItem("kaizenData",JSON.stringify(data));
-}
-
-function showTab(tab){
- document.querySelectorAll("nav button").forEach(x=>{
-  x.classList.toggle("active",x.dataset.tab===tab);
- });
- document.querySelectorAll("main section").forEach(x=>x.classList.add("hidden"));
- document.getElementById(tab).classList.remove("hidden");
-}
-
-function openTai(){
- document.querySelectorAll("main section").forEach(x=>x.classList.add("hidden"));
- document.getElementById("taiPage").classList.remove("hidden");
- document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
- renderTai();
-}
-
-function render(){
- document.getElementById("paths").innerHTML=names.map(p=>{
-  let count=data.sessions.filter(s=>s.id===p.id).length;
-  let extra=p.id==="tai"?`<button class="secondary smallbtn" onclick="openTai()">Studia</button>`:"";
-  return `<div class="card">
-   <div class="item">
-    <div class="emoji">${p.emoji}</div>
-    <div class="info"><b>${p.name}</b><div class="muted">${count} attività completate</div></div>
-    ${extra}
-    <button class="primary smallbtn" onclick="add('${p.id}')">+ Registra</button>
-   </div>
-   <div class="progress"><span style="width:${Math.min(count*10,100)}%"></span></div>
-  </div>`;
- }).join("");
-
- document.getElementById("total").textContent=data.sessions.length;
-
- const monday=new Date();
- monday.setHours(0,0,0,0);
- monday.setDate(monday.getDate()-(monday.getDay()+6)%7);
-
- document.getElementById("week").textContent=
-  data.sessions.filter(s=>new Date(s.date)>=monday).length;
-
- document.getElementById("breakdown").innerHTML=names.map(p=>
-  `<p>${p.emoji} ${p.name}: <b>${data.sessions.filter(s=>s.id===p.id).length}</b></p>`
- ).join("");
-
- document.getElementById("entries").innerHTML=data.diary.slice().reverse().map(e=>
-  `<div class="card"><b>${escapeText(String(e.date||""))}</b><p>${escapeText(String(e.text||""))}</p></div>`
- ).join("");
-}
-
-function renderTai(){
- const statuses=["Da studiare","Da ripassare","Consolidato"];
-
- const done=movements.filter((m,i)=>
-  (taiProgress[i]||"Da studiare")==="Consolidato"
- ).length;
-
- document.getElementById("taiCount").textContent=done+" / 24 consolidati";
- document.getElementById("taiBar").style.width=(done/24*100)+"%";
-
- const groups=[
-  {title:"Fondamenta e primi movimenti",start:0,end:5},
-  {title:"Prima parte della forma",start:6,end:11},
-  {title:"Seconda parte della forma",start:12,end:17},
-  {title:"Conclusione della forma",start:18,end:23}
- ];
-
- document.getElementById("taiLessons").innerHTML=groups.map(g=>
-  `<div class="stage"><h3>${g.title}</h3>${
-   movements.slice(g.start,g.end+1).map((m,j)=>{
-    const i=g.start+j;
-    const st=taiProgress[i]||"Da studiare";
-    const q=encodeURIComponent("Yang style tai chi 24 form movement "+(i+1)+" "+m[0]);
-
-    return `<div class="movement">
-     <h4>${i+1}. ${m[0]}</h4>
-     <div class="muted">${m[1]}</div>
-     <p><a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">Cerca video del movimento ↗</a></p>
-     <div class="row">
-      <select aria-label="Stato movimento ${i+1}" onchange="setTaiStatus(${i},this.value)">
-       ${statuses.map(s=>`<option ${s===st?"selected":""}>${s}</option>`).join("")}
-      </select>
-      <span class="pill">${st}</span>
-     </div>
-    </div>`;
-   }).join("")
-  }</div>`
- ).join("");
-
- document.getElementById("taiReflection").value=taiReflection;
-}
-
-function setTaiStatus(i,status){
- taiProgress[i]=status;
- localStorage.setItem("kaizenTaiProgress",JSON.stringify(taiProgress));
- renderTai();
-}
-
-function add(id){
- data.sessions.push({id,date:new Date().toISOString()});
- save();
- render();
-}
-
-function escapeText(s){
- return s.replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
-}
-
-document.querySelectorAll("nav button").forEach(b=>
- b.addEventListener("click",()=>showTab(b.dataset.tab))
-);
-
-document.getElementById("backHome").addEventListener("click",()=>showTab("home"));
-
-document.getElementById("saveDiary").addEventListener("click",()=>{
- const box=document.getElementById("entry");
- if(!box.value.trim())return;
-
- data.diary.push({
-  date:new Date().toLocaleDateString("it-IT"),
-  text:box.value.trim()
- });
-
- box.value="";
- save();
- render();
-});
-
-document.getElementById("saveTaiReflection").addEventListener("click",()=>{
- taiReflection=document.getElementById("taiReflection").value.trim();
- localStorage.setItem("kaizenTaiReflection",taiReflection);
- document.getElementById("taiSaved").textContent="Riflessione salvata su questo dispositivo.";
-});
-
-render();
-</script>
-</body>
-</html>
+const names=[{id:'german',name:'Tedesco',emoji:'🇩🇪',color:'#4779b8'},{id:'tai',name:'Tai Chi',emoji:'☯️',color:'#16a36a'},{id:'paint',name:'Pittura',emoji:'🎨',color:'#c58b43'},{id:'med',name:'Meditazione',emoji:'🧘',color:'#9270b5'}];
+const movements=[['Preparazione','Preparazione (起势, Qǐshì)'],['Separare la criniera del cavallo selvaggio','左右野马分鬃'],['La gru bianca spiega le ali','白鹤亮翅'],['Spazzolare il ginocchio e spingere','左右搂膝拗步'],['Suonare il liuto','手挥琵琶'],['Respingere, rotolare indietro, premere e spingere','倒卷肱'],['Afferrare la coda del passero a sinistra','左揽雀尾'],['Afferrare la coda del passero a destra','右揽雀尾'],['Frusta singola','单鞭'],['Mani come nuvole','云手'],['Frusta singola','单鞭'],['Accarezzare il collo del cavallo','高探马'],['Calcio con il tallone destro','右蹬脚'],['Colpire le orecchie con i pugni','双峰贯耳'],['Girare e calcio con il tallone sinistro','转身左蹬脚'],['Serpente che striscia e gallo d’oro','左下势独立'],['Serpente che striscia e gallo d’oro','右下势独立'],['La ragazza di giada lavora al telaio','玉女穿梭'],['Ago in fondo al mare','海底针'],['Ventaglio attraverso la schiena','闪通臂'],['Girare, deviare, parare e pugno','转身搬拦捶'],['Apparentemente chiudere','如封似闭'],['Mani incrociate','十字手'],['Chiusura','收势']];
+const defaultData={sessions:[],diary:[]};let data;try{data=JSON.parse(localStorage.getItem('kaizenData')||'null')||defaultData}catch(e){data=defaultData}if(!Array.isArray(data.sessions))data.sessions=[];if(!Array.isArray(data.diary))data.diary=[];
+let taiProgress={};try{taiProgress=JSON.parse(localStorage.getItem('kaizenTaiProgress')||'{}')||{}}catch(e){taiProgress={}}let taiReflection=localStorage.getItem('kaizenTaiReflection')||'';
+let germanData={tests:[],draft:null};try{germanData=Object.assign(germanData,JSON.parse(localStorage.getItem('kaizenGerman')||'{}')||{})}catch(e){}if(!Array.isArray(germanData.tests))germanData.tests=[];
+function save(){localStorage.setItem('kaizenData',JSON.stringify(data))}function saveGerman(){localStorage.setItem('kaizenGerman',JSON.stringify(germanData))}function escapeText(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showTab(tab){document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));document.getElementById(tab).classList.remove('hidden');document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='calendarPage')renderCalendar();if(tab==='stats')renderStats();if(tab==='home')renderHome();}
+function openTai(){document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));document.getElementById('taiPage').classList.remove('hidden');document.querySelectorAll('#nav button').forEach(b=>b.classList.remove('active'));renderTai()}
+function openGerman(){document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));document.getElementById('germanPage').classList.remove('hidden');document.querySelectorAll('#nav button').forEach(b=>b.classList.remove('active'));renderGerman()}
+function add(id){data.sessions.push({id,date:new Date().toISOString()});save();renderAll();}
+function renderPaths(){document.getElementById('pathsList').innerHTML=names.map(p=>{let count=data.sessions.filter(s=>s.id===p.id).length;let extra=p.id==='tai'?'<button class="secondary smallbtn" onclick="openTai()">Studia</button>':p.id==='german'?'<button class="secondary smallbtn" onclick="openGerman()">Studia e verifica</button>':'';return `<div class="card"><div class="item"><div class="emoji">${p.emoji}</div><div class="info"><b>${p.name}</b><div class="muted">${count} sessioni registrate</div></div>${extra}<button class="primary smallbtn" onclick="add('${p.id}')">+ Registra</button></div><div class="progress"><span style="width:${Math.min(count*8,100)}%;background:${p.color}"></span></div></div>`}).join('')}
+function getWeekStart(d){let x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-(x.getDay()+6)%7);return x}function weekKey(d){let x=getWeekStart(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')}
+function renderHome(){document.getElementById('todayLabel').textContent=new Date().toLocaleDateString('it-IT',{day:'numeric',month:'short'});let thisWeek=weekKey(new Date());let n=data.sessions.filter(s=>weekKey(s.date)===thisWeek).length;document.getElementById('weekCount').textContent=n+' attività';document.getElementById('weekSummary').textContent=n?`Hai registrato ${n} sessioni questa settimana. La continuità conta più della quantità.`:'Non hai ancora registrato attività questa settimana. Puoi iniziare anche con pochi minuti.';let latest=germanData.tests[germanData.tests.length-1];document.getElementById('dashboardMetrics').innerHTML=`<div class="metric"><div class="muted">Tedesco · ultima verifica</div><div class="stat">${latest?latest.score+'/15':'—'}</div><div class="tiny">${latest?new Date(latest.date).toLocaleDateString('it-IT'):'Da iniziare'}</div></div><div class="metric"><div class="muted">Tai Chi · forma</div><div class="stat">${movements.filter((m,i)=>(taiProgress[i]||'Da studiare')==='Consolidato').length}/24</div><div class="tiny">Movimenti consolidati</div></div><div class="metric"><div class="muted">Sessioni totali</div><div class="stat">${data.sessions.length}</div><div class="tiny">Nei quattro percorsi</div></div><div class="metric"><div class="muted">Pagine di diario</div><div class="stat">${data.diary.length}</div><div class="tiny">Riflessioni salvate</div></div>`;document.getElementById('nextStep').textContent=latest?'Continua dal ripasso indicato nell’ultima verifica di tedesco, oppure scegli una pratica che ti faccia stare bene.':'Inizia dal test diagnostico di tedesco oppure scegli liberamente uno dei quattro percorsi.';let c=makeActivityChart();document.getElementById('dashboardChart').innerHTML=c.svg;document.getElementById('chartLegend').innerHTML=c.legend}
+function makeActivityChart(){let weeks=[];let now=getWeekStart(new Date());for(let i=7;i>=0;i--){let d=new Date(now);d.setDate(d.getDate()-i*7);weeks.push(d)}let series=names.map(p=>({name:p.name,color:p.color,vals:weeks.map(w=>data.sessions.filter(s=>s.id===p.id&&weekKey(s.date)===weekKey(w)).length)}));let max=Math.max(2,...series.flatMap(s=>s.vals));let W=340,H=150,L=25,R=8,T=10,B=27;let x=i=>L+i*(W-L-R)/7,y=v=>T+(H-T-B)*(1-v/max);let grid=[0,Math.ceil(max/2),max].map(v=>`<line x1="${L}" y1="${y(v)}" x2="${W-R}" y2="${y(v)}" stroke="#999" opacity=".2"/><text x="${L-7}" y="${y(v)+3}" text-anchor="end" font-size="9" fill="#777">${v}</text>`).join('');let lines=series.map(s=>`<polyline points="${s.vals.map((v,i)=>x(i)+','+y(v)).join(' ')}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${s.vals.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="2.5" fill="${s.color}"/>`).join('')}`).join('');let labels=weeks.map((w,i)=>`<text x="${x(i)}" y="${H-7}" text-anchor="middle" font-size="8" fill="#777">${w.getDate()}/${w.getMonth()+1}</text>`).join('');let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafico attività settimanali">${grid}${lines}${labels}</svg>`;return{svg,legend:series.map(s=>`<span><i style="background:${s.color}"></i>${s.name}</span>`).join('')}}
+function renderStats(){document.getElementById('statsMetrics').innerHTML=`<div class="metric"><div class="muted">Attività registrate</div><div class="stat">${data.sessions.length}</div></div><div class="metric"><div class="muted">Verifiche tedesco</div><div class="stat">${germanData.tests.length}</div></div><div class="metric"><div class="muted">Diario</div><div class="stat">${data.diary.length}</div></div><div class="metric"><div class="muted">Tai Chi consolidato</div><div class="stat">${movements.filter((m,i)=>(taiProgress[i]||'Da studiare')==='Consolidato').length}/24</div></div>`;let c=makeActivityChart();document.getElementById('statsChart').innerHTML=c.svg;document.getElementById('statsLegend').innerHTML=c.legend;document.getElementById('germanChart').innerHTML=makeGermanChart();document.getElementById('germanHistory').innerHTML=germanData.tests.length?germanData.tests.map(t=>`<p>${new Date(t.date).toLocaleDateString('it-IT')} · <b>${t.score}/15 (${Math.round(t.score/15*100)}%)</b></p>`).reverse().join(''):'Nessuna verifica completata.';document.getElementById('taiStats').innerHTML=`${movements.filter((m,i)=>(taiProgress[i]||'Da studiare')==='Consolidato').length} movimenti consolidati su 24.`}
+function makeGermanChart(){let ts=germanData.tests.slice(-10);if(!ts.length)return '<p class="muted">Completa la prima verifica per vedere il grafico.</p>';let W=330,H=145,L=28,R=10,T=12,B=25,x=i=>L+(ts.length===1?0:i*(W-L-R)/Math.max(1,ts.length-1)),y=v=>T+(H-T-B)*(1-v/15);let grid=[0,5,10,15].map(v=>`<line x1="${L}" y1="${y(v)}" x2="${W-R}" y2="${y(v)}" stroke="#999" opacity=".2"/><text x="${L-7}" y="${y(v)+3}" text-anchor="end" font-size="9" fill="#777">${v}</text>`).join('');let pts=ts.map((t,i)=>x(i)+','+y(t.score)).join(' ');let dots=ts.map((t,i)=>`<circle cx="${x(i)}" cy="${y(t.score)}" r="3.5" fill="#4779b8"/><text x="${x(i)}" y="${H-7}" text-anchor="middle" font-size="8" fill="#777">${i+1}</text>`).join('');return `<svg viewBox="0 0 ${W} ${H}">${grid}<polyline points="${pts}" fill="none" stroke="#4779b8" stroke-width="2.5"/>${dots}</svg><div class="tiny">Punteggio automatico su 15 · numero della verifica sull’asse orizzontale.</div>`}
+let calMonth=new Date();calMonth.setDate(1);let selectedDate=new Date();function renderCalendar(){let y=calMonth.getFullYear(),m=calMonth.getMonth();document.getElementById('monthTitle').textContent=calMonth.toLocaleDateString('it-IT',{month:'long',year:'numeric'});let first=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate(),html=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'].map(x=>`<div class="tiny" style="text-align:center">${x}</div>`).join('');for(let i=0;i<first;i++)html+='<div></div>';for(let d=1;d<=days;d++){let date=new Date(y,m,d),key=date.toDateString(),items=data.sessions.filter(s=>new Date(s.date).toDateString()===key),isToday=key===new Date().toDateString(),dots=names.filter(p=>items.some(s=>s.id===p.id)).map(p=>`<i class="dot" style="background:${p.color}"></i>`).join('');let tests=germanData.tests.some(t=>new Date(t.date).toDateString()===key);html+=`<button class="day ${isToday?'today':''}" onclick="selectDay(${y},${m},${d})" style="border:0;text-align:left"><b>${d}</b><div>${dots}${tests?'<span class="pill" style="padding:2px 4px">Test</span>':''}</div></button>`}document.getElementById('calendar').innerHTML=html;showSelectedDay(selectedDate)}function selectDay(y,m,d){selectedDate=new Date(y,m,d);showSelectedDay(selectedDate)}function showSelectedDay(date){let k=date.toDateString(),items=data.sessions.filter(s=>new Date(s.date).toDateString()===k),test=germanData.tests.find(t=>new Date(t.date).toDateString()===k);let text=items.map(s=>{let p=names.find(x=>x.id===s.id);return p?p.emoji+' '+p.name:''}).filter(Boolean);if(test)text.push('🇩🇪 Verifica tedesco: '+test.score+'/15');document.getElementById('selectedDay').innerHTML=`<b>${date.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</b><p>${text.length?text.map(escapeText).join('<br>'):'Nessuna attività registrata.'}</p>`}
+document.getElementById('prevMonth').onclick=()=>{calMonth.setMonth(calMonth.getMonth()-1);renderCalendar()};document.getElementById('nextMonth').onclick=()=>{calMonth.setMonth(calMonth.getMonth()+1);renderCalendar()};
+function renderTai(){let statuses=['Da studiare','Da ripassare','Consolidato'];let done=movements.filter((m,i)=>(taiProgress[i]||'Da studiare')==='Consolidato').length;document.getElementById('taiCount').textContent=done+' / 24 consolidati';document.getElementById('taiBar').style.width=done/24*100+'%';let groups=[{title:'Fondamenta e primi movimenti',start:0,end:5},{title:'Prima parte della forma',start:6,end:11},{title:'Seconda parte della forma',start:12,end:17},{title:'Conclusione della forma',start:18,end:23}];document.getElementById('taiLessons').innerHTML=groups.map(g=>`<div class="stage"><h3>${g.title}</h3>${movements.slice(g.start,g.end+1).map((m,j)=>{let i=g.start+j,st=taiProgress[i]||'Da studiare',q=encodeURIComponent('Yang style tai chi 24 form movement '+(i+1)+' '+m[0]);return `<div class="movement"><h4>${i+1}. ${m[0]}</h4><div class="muted">${m[1]}</div><p><a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">Cerca video del movimento ↗</a></p><select aria-label="Stato movimento ${i+1}" onchange="setTaiStatus(${i},this.value)">${statuses.map(s=>`<option ${s===st?'selected':''}>${s}</option>`).join('')}</select></div>`}).join('')}</div>`).join('');document.getElementById('taiReflection').value=taiReflection}
+function setTaiStatus(i,status){taiProgress[i]=status;localStorage.setItem('kaizenTaiProgress',JSON.stringify(taiProgress));renderTai();renderHome()}
+document.getElementById('saveTaiReflection').onclick=()=>{taiReflection=document.getElementById('taiReflection').value.trim();localStorage.setItem('kaizenTaiReflection',taiReflection);document.getElementById('taiSaved').textContent='Riflessione salvata su questo dispositivo.'};
+const grammar=[
+{q:'Ich ___ Giovanni.',o:['bin','bist','ist'],a:0,t:'Verbo sein'},
+{q:'Du ___ aus Italien.',o:['komme','kommst','kommt'],a:1,t:'Presente'},
+{q:'Wir ___ heute Deutsch.',o:['lernen','lernt','lerne'],a:0,t:'Presente'},
+{q:'Das ist ___ Buch.',o:['ein','eine','einen'],a:0,t:'Articoli'},
+{q:'Ich habe ___ Bruder.',o:['ein','einen','einem'],a:1,t:'Accusativo'},
+{q:'___ heißt du?',o:['Wie','Wo','Wer'],a:0,t:'Parole interrogative'},
+{q:'Ich ___ Kaffee.',o:['trinke','trinkst','trinkt'],a:0,t:'Presente'},
+{q:'Heute ___ ich arbeiten.',o:['muss','müssen','musst'],a:0,t:'Verbi modali'},
+{q:'Ich wohne ___ Perth.',o:['in','an','auf'],a:0,t:'Preposizioni'},
+{q:'Er ___ müde.',o:['bin','bist','ist'],a:2,t:'Verbo sein'}];
+const reading=[
+{q:'Wo wohnt Anna?',o:['In Berlin','In Hamburg','In München'],a:0,t:'Comprensione'},
+{q:'Wie alt ist sie?',o:['Zwanzig','Dreißig','Vierzig'],a:1,t:'Comprensione'},
+{q:'Was macht sie am Morgen?',o:['Sie fährt Fahrrad','Sie liest ein Buch','Sie kocht'],a:0,t:'Comprensione'},
+{q:'Wo arbeitet sie?',o:['In einer Schule','In einem Büro','In einem Krankenhaus'],a:1,t:'Comprensione'},
+{q:'Was macht sie am Wochenende?',o:['Sie besucht Freunde','Sie arbeitet','Sie reist nach Italien'],a:0,t:'Comprensione'}];
+const translations=['Mi chiamo Giovanni.','Vivo in Australia.','Oggi lavoro.','Domani studio tedesco.','Ho un fratello.'];let timerHandle=null,secondsLeft=2100;
+function renderGerman(){let last=germanData.tests[germanData.tests.length-1];document.getElementById('germanLast').textContent=last?`Ultima verifica: ${new Date(last.date).toLocaleDateString('it-IT')} · ${last.score}/15 (${Math.round(last.score/15*100)}%).`:'Nessuna verifica completata.';let weak={};germanData.tests.forEach(t=>(t.weak||[]).forEach(w=>weak[w]=(weak[w]||0)+1));let arr=Object.entries(weak).sort((a,b)=>b[1]-a[1]);document.getElementById('weakTopics').innerHTML=arr.length?arr.slice(0,5).map(x=>`<p>• ${escapeText(x[0])}: da ripassare (${x[1]} errori registrati)</p>`).join(''):'Completa la prima verifica per individuare gli argomenti da ripassare.'}
+function buildTest(){let area=document.getElementById('testArea');area.classList.remove('hidden');secondsLeft=2100;let qs=grammar.concat(reading);area.innerHTML=`<div class="card"><div class="row between"><b>Verifica diagnostica A1</b><span class="timer" id="timer">35:00</span></div><div class="progress"><span id="timerBar" style="width:100%"></span></div><p class="muted">Puoi lasciare vuote le risposte che non conosci. Il timer continua mentre la pagina è aperta.</p><h3>Parte 1 · Grammatica</h3>${grammar.map((q,i)=>questionHtml(q,i)).join('')}<h3>Parte 2 · Comprensione</h3><div class="note"><b>Anna wohnt in Berlin.</b><br>Sie ist dreißig Jahre alt. Am Morgen fährt sie mit dem Fahrrad zur Arbeit. Sie arbeitet in einem Büro. Am Wochenende besucht sie oft ihre Freunde.</div>${reading.map((q,i)=>questionHtml(q,i+10)).join('')}<h3>Parte 3 · Traduzione</h3><p class="muted">Traduci queste frasi in tedesco. Le correggerò io.</p>${translations.map((q,i)=>`<div class="question"><label>${i+1}. ${q}</label><textarea class="answer" id="tr${i}" placeholder="Scrivi in tedesco..."></textarea></div>`).join('')}<h3>Parte 4 · Produzione scritta</h3><p class="muted">Scrivi 5–8 frasi per presentarti: chi sei, dove vivi, cosa fai e cosa ti piace.</p><textarea id="production" placeholder="Ich heiße..."></textarea><button class="primary" id="submitTest">Concludi e prepara il rapporto</button><p class="tiny">Le risposte vengono salvate sul dispositivo mentre completi il test.</p></div>`;qs.forEach((q,i)=>{let saved=germanData.draft?.answers?.[i];if(saved!==undefined){let el=document.querySelector(`input[name="q${i}"][value="${saved}"]`);if(el)el.checked=true}});translations.forEach((_,i)=>{let el=document.getElementById('tr'+i);if(el&&germanData.draft?.translations?.[i])el.value=germanData.draft.translations[i]});if(germanData.draft?.production)document.getElementById('production').value=germanData.draft.production;area.querySelectorAll('input,textarea').forEach(el=>el.addEventListener('change',saveDraft));area.querySelectorAll('textarea').forEach(el=>el.addEventListener('input',saveDraft));document.getElementById('submitTest').onclick=()=>finishTest(false);if(timerHandle)clearInterval(timerHandle);timerHandle=setInterval(tick,1000);tick()}
+function questionHtml(q,i){return `<div class="question"><p><b>${i+1}.</b> ${escapeText(q.q)}</p>${q.o.map((o,j)=>`<label class="option"><input type="radio" name="q${i}" value="${j}"> ${escapeText(o)}</label>`).join('')}</div>`}
+function saveDraft(){let answers={};for(let i=0;i<15;i++){let el=document.querySelector(`input[name="q${i}"]:checked`);if(el)answers[i]=Number(el.value)}let tr=translations.map((_,i)=>document.getElementById('tr'+i)?.value||'');germanData.draft={answers,translations:tr,production:document.getElementById('production')?.value||'',started:germanData.draft?.started||new Date().toISOString()};saveGerman()}
+function tick(){secondsLeft--;let el=document.getElementById('timer');if(!el)return;let s=Math.max(0,secondsLeft);el.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');document.getElementById('timerBar').style.width=(s/2100*100)+'%';if(secondsLeft<=0){clearInterval(timerHandle);finishTest(true)}}
+function finishTest(timeUp){if(timerHandle)clearInterval(timerHandle);saveDraft();let answers=germanData.draft?.answers||{},qs=grammar.concat(reading),score=0,weak=[];let details=[];qs.forEach((q,i)=>{let chosen=answers[i],ok=chosen===q.a;if(ok)score++;else weak.push(q.t);details.push(`${i+1}. ${q.q} | risposta: ${chosen===undefined?'non data':q.o[chosen]} | corretta: ${q.o[q.a]} | ${ok?'giusta':'errata'}`)});let test={date:new Date().toISOString(),score,weak:[...new Set(weak)],answers,translations:germanData.draft?.translations||[],production:germanData.draft?.production||'',details,timeUp};germanData.tests.push(test);germanData.draft=null;saveGerman();document.getElementById('testArea').innerHTML=`<div class="card"><h3>Verifica completata</h3><div class="stat">${score}/15 · ${Math.round(score/15*100)}%</div><p>${score>=13?'Ottimo risultato nella parte automatica.':score>=10?'Buona base: individuiamo gli argomenti da rinforzare.':'È un punto di partenza: useremo gli errori per costruire il ripasso.'}</p><p class="muted">${timeUp?'Tempo terminato.':'Hai concluso la prova.'} Le traduzioni e il testo devono ancora essere valutati.</p><div class="note">${test.weak.length?'Argomenti da ripassare: '+test.weak.join(', '):'Nessun argomento debole rilevato nelle domande automatiche.'}</div><h3>Risposte aperte</h3><p class="muted">Il rapporto contiene le tue traduzioni e il testo. Copialo e incollalo in ChatGPT per la correzione completa.</p><button class="primary" id="copyReport">Copia rapporto per ChatGPT</button><p id="copyStatus" class="muted"></p><button class="secondary" onclick="renderGerman()">Torna al percorso tedesco</button></div>`;document.getElementById('copyReport').onclick=()=>copyReport(test);renderGerman();renderHome()}
+function copyReport(t){let text=`KAIZEN — VERIFICA TEDESCO A1\nData: ${new Date(t.date).toLocaleDateString('it-IT')}\nPunteggio automatico: ${t.score}/15 (${Math.round(t.score/15*100)}%)\n\nDETTAGLIO DOMANDE\n${t.details.join('\n')}\n\nARGOMENTI DA RIPASSARE: ${t.weak.join(', ')||'Nessuno emerso nei quiz'}\n\nTRADUZIONI\n${translations.map((q,i)=>(i+1)+'. '+q+'\n   Mia risposta: '+(t.translations[i]||'[vuota]')).join('\n')}\n\nPRODUZIONE SCRITTA\n${t.production||'[vuota]'}\n\nPer favore correggi le traduzioni e il testo in italiano, spiega gli errori, valuta grammatica, lessico e comprensibilità, stima il livello in modo prudente e prepara un piano di ripasso per la prossima settimana.`;if(navigator.clipboard?.writeText){navigator.clipboard.writeText(text).then(()=>document.getElementById('copyStatus').textContent='Rapporto copiato. Incollalo in una nuova chat o qui.').catch(()=>fallbackCopy(text))}else fallbackCopy(text)}function fallbackCopy(text){let ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');document.getElementById('copyStatus').textContent='Rapporto copiato. Incollalo in ChatGPT.'}catch(e){document.getElementById('copyStatus').textContent='Seleziona e copia il rapporto manualmente.'}ta.remove()}
+document.getElementById('startTest').onclick=()=>{if(germanData.draft&&!confirm('Hai una verifica non terminata. Vuoi riprenderla?')){germanData.draft=null;saveGerman()}buildTest()};
+document.getElementById('saveDiary').onclick=()=>{let box=document.getElementById('entry');if(!box.value.trim())return;data.diary.push({date:new Date().toLocaleDateString('it-IT'),text:box.value.trim()});box.value='';save();renderAll()};function renderDiary(){document.getElementById('entries').innerHTML=data.diary.slice().reverse().map(e=>`<div class="card"><b>${escapeText(e.date||'')}</b><p>${escapeText(e.text||'')}</p></div>`).join('')}
+function renderAll(){renderPaths();renderHome();renderDiary();renderGerman();}document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));renderAll();
+</script></body></html>
