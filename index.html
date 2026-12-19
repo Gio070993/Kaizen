@@ -7,8 +7,9 @@
 :root{--green:#243b32;--green2:#78917d;--paper:#f5f3ec;--gold:#c49a55;--muted:#777;--blue:#4779b8;--purple:#9270b5;--orange:#c58b43;--red:#b85b50}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:#26342d;font-family:Arial,sans-serif}header{background:var(--green);color:white;padding:24px 18px 20px}header small{letter-spacing:3px;color:#d8c49e}header h1{font-family:Georgia,serif;font-size:34px;margin:10px 0 4px}header p{margin:0;color:#d9dfd9}main{max-width:760px;margin:auto;padding:16px}nav{display:flex;gap:7px;overflow:auto;margin-bottom:18px;padding-bottom:4px}nav button,.secondary{border:0;background:#e6e2d8;padding:10px 13px;border-radius:20px;white-space:nowrap;color:#26342d}nav button.active{background:var(--green);color:white}h2{font-family:Georgia,serif;font-weight:normal;margin:10px 0}h3{margin:7px 0 12px}.card{background:white;border-radius:15px;padding:16px;margin:11px 0;box-shadow:0 2px 10px #0000000a}.muted{color:var(--muted);font-size:13px}.tiny{font-size:11px;color:var(--muted)}.progress{height:7px;background:#eee;border-radius:10px;margin:10px 0;overflow:hidden}.progress span{display:block;height:100%;background:var(--green2);border-radius:10px}.primary{background:var(--green);color:white;border:0;padding:11px 15px;border-radius:10px}.secondary{cursor:pointer}.smallbtn{padding:8px 10px;font-size:13px}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.item{display:flex;align-items:center;gap:11px}.emoji{font-size:26px}.info{flex:1;min-width:110px}button{cursor:pointer;font:inherit}input,textarea,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:9px;margin:7px 0 12px;font:inherit;background:#fff}textarea{min-height:90px}label{font-size:14px;font-weight:600}.stat{font-size:25px;font-weight:bold;color:var(--green)}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{background:#f7f7f3;border-radius:12px;padding:12px}.metric .stat{font-size:23px}.hidden{display:none!important}.pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#eee9df;font-size:12px;color:#514a3d}.note{background:#f3efe5;border-left:3px solid var(--gold);padding:11px 13px;border-radius:7px;font-size:13px;line-height:1.45}.movement{border:1px solid #eee9df;border-radius:12px;padding:13px;margin:10px 0;background:#fff}.movement h4{margin:0 0 6px}.movement p{margin:6px 0 10px}.stage{margin-top:18px}a{color:#315c49}.back{background:none;border:0;color:#315c49;padding:6px 0;font-weight:bold}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.day{background:#f5f4ef;min-height:58px;border-radius:8px;padding:5px;font-size:12px}.day.today{outline:2px solid var(--gold)}.day .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin:2px}.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--muted)}.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}.question{padding:12px 0;border-bottom:1px solid #eee}.question p{margin:4px 0 9px}.option{display:flex;align-items:flex-start;gap:8px;font-weight:normal;margin:7px 0}.option input{width:auto;margin:2px 0}.answer{margin-bottom:3px}.timer{font-size:27px;font-weight:bold;color:var(--green);font-variant-numeric:tabular-nums}.chartwrap{width:100%;overflow:hidden}.chartwrap svg{width:100%;height:auto;display:block}.linekey{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#555}.linekey span{white-space:nowrap}.linekey i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}.tabsmall{font-size:12px;color:var(--muted)}footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
 @media(max-width:440px){main{padding:13px}.day{min-height:50px;padding:4px;font-size:11px}.grid2{gap:7px}.card{padding:14px}}
+/* KAIZEN — FOREST JOURNEY */
 
-/* KAIZEN — NUOVA IDENTITÀ VISIVA */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
 
 :root {
   --green: #10271d;
@@ -19,79 +20,83 @@
 }
 
 body {
-  background: #10271d;
+  background:
+    radial-gradient(ellipse at 50% 0%, #254b35 0%, #10271d 65%);
   color: #f2efe4;
-  font-family: 'Inter', sans-serif;
+  font-family: Inter, sans-serif;
 }
 
 header {
-  background: #10271d;
-  color: #f2efe4;
+  background: transparent;
+  text-align: center;
+  padding: 30px 18px 22px;
   border-bottom: 1px solid #38513d;
 }
 
-header h1,
+header h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 48px;
+  font-style: italic;
+  color: var(--gold);
+}
+
+header small {
+  color: #d6b56c;
+}
+
+header p, .muted, .tiny {
+  color: #a9b7aa;
+}
+
 h2 {
   font-family: 'Cormorant Garamond', serif;
-  font-weight: 500;
-}
-
-header h1 {
-  font-size: 42px;
-  letter-spacing: 1px;
-}
-
-h2 {
-  font-size: 30px;
+  font-size: 31px;
   color: #e5d2a4;
 }
 
-h3, h4 {
-  font-family: 'Inter', sans-serif;
-  font-weight: 600;
+h3, h4, button, input, textarea, select {
+  font-family: Inter, sans-serif;
 }
 
-.card,
-.movement {
-  background: #1b382a;
+.card, .movement {
+  background: linear-gradient(145deg, #1b382a, #142c20);
   color: #f2efe4;
-  border: 1px solid #38513d;
-  border-radius: 17px;
+  border: 1px solid #405b43;
+  border-radius: 18px;
   box-shadow: 0 5px 18px #00000025;
 }
 
 .metric {
   background: #203e2e;
   border: 1px solid #405b43;
+  border-radius: 15px;
 }
 
-.stat,
-.timer {
+.stat, .timer {
+  color: var(--gold);
   font-family: 'IBM Plex Mono', monospace;
-  color: #d6b56c;
 }
 
-.muted, .tiny {
-  color: #a9b7aa;
+nav {
+  padding: 9px 0 13px;
 }
 
-nav button,
-.secondary {
+nav button, .secondary {
   background: #203e2e;
-  color: #f2efe4;
+  color: #eee9dc;
   border: 1px solid #405b43;
 }
 
-nav button.active,
-.primary {
-  background: #d6b56c;
+nav button.active, .primary {
+  background: linear-gradient(135deg, #e7ce91, #bd9650);
   color: #17251b;
-  border: none;
-  font-weight: 600;
+  border: 0;
+  font-weight: 700;
 }
 
 .progress {
   background: #344b3a;
+  height: 9px;
 }
 
 .progress span {
@@ -112,11 +117,7 @@ input, textarea, select {
 .note {
   background: #203e2e;
   color: #f2efe4;
-  border-left-color: #d6b56c;
-}
-
-a {
-  color: #d6b56c;
+  border-left-color: var(--gold);
 }
 
 .day {
@@ -124,10 +125,13 @@ a {
   color: #f2efe4;
 }
 
-.movement {
-  background: #203e2e;
+a {
+  color: var(--gold);
 }
 
+footer {
+  color: #a9b7aa;
+}
 </style></head>
 <body>
 <header><small>IL TUO CAMMINO</small><h1>Kaizen</h1><p>Small steps. A better life.</p></header>
@@ -246,5 +250,104 @@ function finishTest(timeUp){if(timerHandle)clearInterval(timerHandle);saveDraft(
 function copyReport(t){let text=`KAIZEN — VERIFICA TEDESCO A1\nData: ${new Date(t.date).toLocaleDateString('it-IT')}\nPunteggio automatico: ${t.score}/15 (${Math.round(t.score/15*100)}%)\n\nDETTAGLIO DOMANDE\n${t.details.join('\n')}\n\nARGOMENTI DA RIPASSARE: ${t.weak.join(', ')||'Nessuno emerso nei quiz'}\n\nTRADUZIONI\n${translations.map((q,i)=>(i+1)+'. '+q+'\n   Mia risposta: '+(t.translations[i]||'[vuota]')).join('\n')}\n\nPRODUZIONE SCRITTA\n${t.production||'[vuota]'}\n\nPer favore correggi le traduzioni e il testo in italiano, spiega gli errori, valuta grammatica, lessico e comprensibilità, stima il livello in modo prudente e prepara un piano di ripasso per la prossima settimana.`;if(navigator.clipboard?.writeText){navigator.clipboard.writeText(text).then(()=>document.getElementById('copyStatus').textContent='Rapporto copiato. Incollalo in una nuova chat o qui.').catch(()=>fallbackCopy(text))}else fallbackCopy(text)}function fallbackCopy(text){let ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');document.getElementById('copyStatus').textContent='Rapporto copiato. Incollalo in ChatGPT.'}catch(e){document.getElementById('copyStatus').textContent='Seleziona e copia il rapporto manualmente.'}ta.remove()}
 document.getElementById('startTest').onclick=()=>{if(germanData.draft&&!confirm('Hai una verifica non terminata. Vuoi riprenderla?')){germanData.draft=null;saveGerman()}buildTest()};
 document.getElementById('saveDiary').onclick=()=>{let box=document.getElementById('entry');if(!box.value.trim())return;data.diary.push({date:new Date().toLocaleDateString('it-IT'),text:box.value.trim()});box.value='';save();renderAll()};function renderDiary(){document.getElementById('entries').innerHTML=data.diary.slice().reverse().map(e=>`<div class="card"><b>${escapeText(e.date||'')}</b><p>${escapeText(e.text||'')}</p></div>`).join('')}
-function renderAll(){renderPaths();renderHome();renderDiary();renderGerman();}document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));renderAll();
+function renderAll(){renderPaths();renderHome();renderDiary();renderGerman();}/* KAIZEN — TRE PERCORSI */
+
+names.push(
+  {id:'gym',name:'Palestra',emoji:'🏋️',color:'#83b98a'},
+  {id:'swim',name:'Piscina',emoji:'🏊',color:'#6faac5'}
+);
+
+const kaizenPaths = [
+  {
+    id:'guerriero',
+    name:'Guerriero',
+    icon:'⚔️',
+    description:'Corpo, disciplina e forza',
+    activities:['tai','gym','swim']
+  },
+  {
+    id:'filosofo',
+    name:'Filosofo',
+    icon:'🪷',
+    description:'Mente, conoscenza e consapevolezza',
+    activities:['german','med']
+  },
+  {
+    id:'creatore',
+    name:'Creatore',
+    icon:'🖌️',
+    description:'Arte, immaginazione e realizzazione',
+    activities:['paint']
+  }
+];
+
+function kaizenPathPercent(path) {
+  const total = path.activities.reduce((sum,id) => {
+    return sum + data.sessions.filter(s => s.id === id).length;
+  },0);
+
+  return Math.min(100,total * 5);
+}
+
+function addPathDashboard() {
+  const home = document.getElementById('home');
+
+  const old = document.getElementById('kaizenIdentity');
+  if (old) old.remove();
+
+  const section = document.createElement('div');
+  section.id = 'kaizenIdentity';
+
+  section.innerHTML = `
+    <div class="card">
+      <h2>Il tuo cammino</h2>
+      <p class="muted">
+        Tre dimensioni. Un unico percorso di crescita.
+      </p>
+
+      <div class="grid2">
+        ${kaizenPaths.map(p => {
+          const value = kaizenPathPercent(p);
+
+          return `
+            <div class="metric">
+              <div style="font-size:29px">${p.icon}</div>
+              <h3>${p.name}</h3>
+              <div class="stat">${value}%</div>
+              <div class="muted">${p.description}</div>
+              <div class="progress">
+                <span style="width:${value}%"></span>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Il tuo livello</h3>
+      <div class="stat">Viandante · Livello 1</div>
+      <p class="muted">
+        Ogni pratica contribuisce alla tua crescita.
+        La continuità costruisce il percorso.
+      </p>
+    </div>
+  `;
+
+  home.insertBefore(section,home.children[1]);
+}
+
+function addNewActivities() {
+  renderPaths();
+}
+
+const originalRenderAll = renderAll;
+
+renderAll = function() {
+  originalRenderAll();
+  addPathDashboard();
+  addNewActivities();
+};
+
+renderAll();document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));renderAll();
 </script></body></html>
