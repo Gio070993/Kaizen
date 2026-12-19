@@ -36,7 +36,57 @@ function save(){localStorage.setItem('kaizenData',JSON.stringify(data))}function
 function showTab(tab){document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));document.getElementById(tab).classList.remove('hidden');document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='calendarPage')renderCalendar();if(tab==='stats')renderStats();if(tab==='home')renderHome();}
 function openTai(){document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));document.getElementById('taiPage').classList.remove('hidden');document.querySelectorAll('#nav button').forEach(b=>b.classList.remove('active'));renderTai()}
 function openGerman(){document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));document.getElementById('germanPage').classList.remove('hidden');document.querySelectorAll('#nav button').forEach(b=>b.classList.remove('active'));renderGerman()}
-function add(id){data.sessions.push({id,date:new Date().toISOString()});save();renderAll();}
+function add(id){
+
+  let quality = null;
+
+  if (id === 'german' || id === 'med') {
+
+    quality = prompt(
+
+      'Qualità della pratica:\n1 = Basso\n2 = Medio\n3 = Ottimo'
+
+    );
+
+    if (quality === null) return;
+
+    const levels = {
+
+      '1': 'Basso',
+
+      '2': 'Medio',
+
+      '3': 'Ottimo'
+
+    };
+
+    if (!levels[quality]) {
+
+      alert('Inserisci 1, 2 oppure 3.');
+
+      return;
+
+    }
+
+    quality = levels[quality];
+
+  }
+
+  data.sessions.push({
+
+    id,
+
+    date: new Date().toISOString(),
+
+    quality
+
+  });
+
+  save();
+
+  renderAll();
+
+}
 function renderPaths(){document.getElementById('pathsList').innerHTML=names.map(p=>{let count=data.sessions.filter(s=>s.id===p.id).length;let extra=p.id==='tai'?'<button class="secondary smallbtn" onclick="openTai()">Studia</button>':p.id==='german'?'<button class="secondary smallbtn" onclick="openGerman()">Studia e verifica</button>':'';return `<div class="card"><div class="item"><div class="emoji">${p.emoji}</div><div class="info"><b>${p.name}</b><div class="muted">${count} sessioni registrate</div></div>${extra}<button class="primary smallbtn" onclick="add('${p.id}')">+ Registra</button></div><div class="progress"><span style="width:${Math.min(count*8,100)}%;background:${p.color}"></span></div></div>`}).join('')}
 function getWeekStart(d){let x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-(x.getDay()+6)%7);return x}function weekKey(d){let x=getWeekStart(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')}
 function renderHome(){document.getElementById('todayLabel').textContent=new Date().toLocaleDateString('it-IT',{day:'numeric',month:'short'});let thisWeek=weekKey(new Date());let n=data.sessions.filter(s=>weekKey(s.date)===thisWeek).length;document.getElementById('weekCount').textContent=n+' attività';document.getElementById('weekSummary').textContent=n?`Hai registrato ${n} sessioni questa settimana. La continuità conta più della quantità.`:'Non hai ancora registrato attività questa settimana. Puoi iniziare anche con pochi minuti.';let latest=germanData.tests[germanData.tests.length-1];document.getElementById('dashboardMetrics').innerHTML=`<div class="metric"><div class="muted">Tedesco · ultima verifica</div><div class="stat">${latest?latest.score+'/15':'—'}</div><div class="tiny">${latest?new Date(latest.date).toLocaleDateString('it-IT'):'Da iniziare'}</div></div><div class="metric"><div class="muted">Tai Chi · forma</div><div class="stat">${movements.filter((m,i)=>(taiProgress[i]||'Da studiare')==='Consolidato').length}/24</div><div class="tiny">Movimenti consolidati</div></div><div class="metric"><div class="muted">Sessioni totali</div><div class="stat">${data.sessions.length}</div><div class="tiny">Nei quattro percorsi</div></div><div class="metric"><div class="muted">Pagine di diario</div><div class="stat">${data.diary.length}</div><div class="tiny">Riflessioni salvate</div></div>`;document.getElementById('nextStep').textContent=latest?'Continua dal ripasso indicato nell’ultima verifica di tedesco, oppure scegli una pratica che ti faccia stare bene.':'Inizia dal test diagnostico di tedesco oppure scegli liberamente uno dei quattro percorsi.';let c=makeActivityChart();document.getElementById('dashboardChart').innerHTML=c.svg;document.getElementById('chartLegend').innerHTML=c.legend}
