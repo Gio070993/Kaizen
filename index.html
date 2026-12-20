@@ -191,4 +191,255 @@ a { color: var(--gold); }
 
 .question { padding: 12px 0; border-bottom: 1px solid #344b3a; }
 .question p { margin: 4px 0 9px; }
-.option { display: flex; align-items: flex-start; gap: 8
+.option { display: flex; align-items: flex-start; gap: 8px; font-weight: normal; margin: 7px 0; }
+.option input { width: auto; margin: 2px 0; }
+.answer { margin-bottom: 3px; }
+
+.chartwrap { width: 100%; overflow: hidden; }
+.chartwrap svg { width: 100%; height: auto; display: block; }
+.linekey { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+.linekey span { white-space: nowrap; }
+.linekey i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; }
+
+footer { text-align: center; color: var(--muted); font-size: 12px; padding: 24px; }
+
+@media (max-width: 440px) {
+  main { padding: 13px; }
+  .day { min-height: 50px; padding: 4px; font-size: 11px; }
+  .grid2 { gap: 7px; }
+  .card { padding: 14px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <small>IL TUO CAMMINO</small>
+  <h1>Kaizen</h1>
+  <p>Small steps. A better life.</p>
+</header>
+
+<main>
+  <nav id="nav">
+    <button class="active" data-tab="home">Panoramica</button>
+    <button data-tab="paths">Percorsi</button>
+    <button data-tab="calendarPage">Calendario</button>
+    <button data-tab="stats">Progressi</button>
+    <button data-tab="diary">Diario</button>
+  </nav>
+
+  <section id="home">
+    <div class="row between">
+      <div>
+        <h2>Il tuo percorso</h2>
+        <p class="muted">Piccoli passi, con continuità.</p>
+      </div>
+      <span class="pill" id="todayLabel"></span>
+    </div>
+    <div id="kaizenIdentity"></div>
+    <div class="grid2" id="dashboardMetrics"></div>
+    <div class="card">
+      <div class="row between">
+        <h3>Questa settimana</h3>
+        <span class="pill" id="weekCount">0 attività</span>
+      </div>
+      <div id="weekSummary" class="muted">Registra una pratica per iniziare a vedere i tuoi progressi.</div>
+    </div>
+    <div class="card">
+      <div class="row between">
+        <h3>Prossimo passo</h3>
+        <span class="pill">Kaizen</span>
+      </div>
+      <p id="nextStep" class="muted">Scegli un percorso e dedica un piccolo momento alla pratica.</p>
+      <button class="primary smallbtn" onclick="showTab('paths')">Vai ai percorsi</button>
+    </div>
+    <div class="card">
+      <h3>Andamento delle attività</h3>
+      <p class="muted">Numero di pratiche registrate per settimana. Le linee mostrano frequenza, non qualità.</p>
+      <div id="dashboardChart" class="chartwrap"></div>
+      <div id="chartLegend" class="linekey"></div>
+    </div>
+  </section>
+
+  <section id="paths" class="hidden">
+    <h2>I tuoi percorsi</h2>
+    <p class="muted">Registra una sessione oppure apri la lezione dedicata.</p>
+    <div id="pathsList"></div>
+  </section>
+
+  <section id="calendarPage" class="hidden">
+    <div class="row between">
+      <button class="secondary smallbtn" id="prevMonth">←</button>
+      <h2 id="monthTitle"></h2>
+      <button class="secondary smallbtn" id="nextMonth">→</button>
+    </div>
+    <div class="calendar" id="calendar"></div>
+    <div class="legend" id="calendarLegend" style="margin-top:12px"></div>
+    <div class="card">
+      <h3>Attività del giorno selezionato</h3>
+      <div id="selectedDay" class="muted">Seleziona un giorno del calendario.</div>
+    </div>
+  </section>
+
+  <section id="stats" class="hidden">
+    <h2>Le tue statistiche</h2>
+    <div class="grid2" id="statsMetrics"></div>
+    <div class="card">
+      <h3>Frequenza settimanale</h3>
+      <p class="muted">Quante sessioni hai registrato in ogni percorso.</p>
+      <div id="statsChart" class="chartwrap"></div>
+      <div id="statsLegend" class="linekey"></div>
+    </div>
+    <div class="card">
+      <h3>Tedesco · andamento delle verifiche</h3>
+      <p class="muted">Punteggio delle domande a risposta chiusa. Traduzioni e testo vengono valutati separatamente.</p>
+      <div id="germanChart" class="chartwrap"></div>
+      <div id="germanHistory" class="muted"></div>
+    </div>
+    <div class="card">
+      <h3>Tai Chi · forma Yang 24</h3>
+      <div id="taiStats"></div>
+    </div>
+    <div class="card">
+      <h3>Backup dati</h3>
+      <p class="muted">Esporta tutti i tuoi dati in un file JSON per conservarli al sicuro, oppure importa un backup precedente.</p>
+      <div class="row">
+        <button class="primary smallbtn" id="exportDataBtn">Esporta JSON</button>
+        <button class="secondary smallbtn" id="importDataBtn">Importa JSON</button>
+        <input type="file" id="importFileInput" accept=".json,application/json" class="hidden">
+      </div>
+      <p id="backupStatus" class="muted" style="margin-top:8px"></p>
+    </div>
+  </section>
+
+  <section id="diary" class="hidden">
+    <h2>Diario personale</h2>
+    <p class="muted">Scrivi pensieri, idee e riflessioni. Non serve essere produttivi: puoi anche raccontare come ti senti.</p>
+    <div class="card">
+      <label for="entry">Il tuo pensiero</label>
+      <textarea id="entry" placeholder="Oggi ho imparato..."></textarea>
+      <button class="primary" id="saveDiary">Salva nel diario</button>
+    </div>
+    <div id="entries"></div>
+  </section>
+
+  <section id="taiPage" class="hidden">
+    <button class="back" onclick="showTab('paths')">← Torna ai percorsi</button>
+    <h2>Tai Chi Chuan · Stile Yang</h2>
+    <p class="muted">Primo obiettivo: imparare e consolidare la forma semplificata 24 movimenti.</p>
+    <div class="card">
+      <div class="row between">
+        <b>Progresso della forma</b>
+        <span id="taiCount" class="pill">0 / 24 consolidati</span>
+      </div>
+      <div class="progress"><span id="taiBar" style="width:0%"></span></div>
+      <p class="muted">Se un movimento non è stabile, riportalo a "Da ripassare".</p>
+    </div>
+    <div class="note">I collegamenti aprono una ricerca YouTube, non una lezione selezionata o verificata. Per imparare la forma completa, confronta la sequenza con un insegnante qualificato.</div>
+    <div id="taiLessons"></div>
+    <div class="card">
+      <h3>Verifica della forma</h3>
+      <p>Valuta memoria, equilibrio, trasferimento del peso e fluidità.</p>
+      <textarea id="taiReflection" placeholder="Com'è andata? Cosa vuoi migliorare?"></textarea>
+      <button class="primary" id="saveTaiReflection">Salva riflessione</button>
+      <p id="taiSaved" class="muted"></p>
+    </div>
+  </section>
+
+  <section id="germanPage" class="hidden">
+    <button class="back" onclick="showTab('paths')">← Torna ai percorsi</button>
+    <h2>Tedesco · percorso verso B1/B2</h2>
+    <div class="note">Obiettivo indicativo: costruire un B1 solido in circa un anno e valutare l'avvicinamento al B2 in base ai risultati. Le verifiche di Kaizen non sono certificazioni ufficiali.</div>
+    <div class="card">
+      <div class="row between">
+        <b>Verifica diagnostica A1</b>
+        <span class="pill">35 minuti</span>
+      </div>
+      <p class="muted">15 domande automatiche, 5 traduzioni e una breve produzione scritta. Le risposte aperte saranno corrette insieme all'assistente.</p>
+      <div id="germanLast" class="muted">Nessuna verifica completata.</div>
+      <button class="primary" id="startTest">Inizia la verifica</button>
+    </div>
+    <div class="card">
+      <h3>Le tue aree da rinforzare</h3>
+      <div id="weakTopics" class="muted">Completa la prima verifica per individuare gli argomenti da ripassare.</div>
+    </div>
+    <div id="testArea" class="hidden"></div>
+  </section>
+</main>
+
+<footer>KAIZEN · Crescere un passo alla volta</footer>
+
+<script>
+const names = [
+  { id: 'german', name: 'Tedesco', emoji: '🇩🇪', color: '#4779b8' },
+  { id: 'tai', name: 'Tai Chi', emoji: '☯️', color: '#16a36a' },
+  { id: 'paint', name: 'Pittura', emoji: '🎨', color: '#c58b43' },
+  { id: 'med', name: 'Meditazione', emoji: '🧘', color: '#9270b5' },
+  { id: 'gym', name: 'Palestra', emoji: '🏋️', color: '#83b98a' },
+  { id: 'swim', name: 'Piscina', emoji: '🏊', color: '#6faac5' }
+];
+
+const kaizenPaths = [
+  { id: 'guerriero', name: 'Guerriero', icon: '⚔️', description: 'Corpo, disciplina e forza', activities: ['tai', 'gym', 'swim'] },
+  { id: 'filosofo', name: 'Filosofo', icon: '🪷', description: 'Mente, conoscenza e consapevolezza', activities: ['german', 'med'] },
+  { id: 'creatore', name: 'Creatore', icon: '🖌️', description: 'Arte, immaginazione e realizzazione', activities: ['paint'] }
+];
+
+const movements = [
+  ['Preparazione', 'Preparazione (起势, Qǐshì)'],
+  ['Separare la criniera del cavallo selvaggio', '左右野马分鬃'],
+  ['La gru bianca spiega le ali', '白鹤亮翅'],
+  ['Spazzolare il ginocchio e spingere', '左右搂膝拗步'],
+  ['Suonare il liuto', '手挥琵琶'],
+  ['Respingere, rotolare indietro, premere e spingere', '倒卷肱'],
+  ['Afferrare la coda del passero a sinistra', '左揽雀尾'],
+  ['Afferrare la coda del passero a destra', '右揽雀尾'],
+  ['Frusta singola', '单鞭'],
+  ['Mani come nuvole', '云手'],
+  ['Frusta singola', '单鞭'],
+  ['Accarezzare il collo del cavallo', '高探马'],
+  ['Calcio con il tallone destro', '右蹬脚'],
+  ['Colpire le orecchie con i pugni', '双峰贯耳'],
+  ['Girare e calcio con il tallone sinistro', '转身左蹬脚'],
+  ['Serpente che striscia e gallo d’oro', '左下势独立'],
+  ['Serpente che striscia e gallo d’oro', '右下势独立'],
+  ['La ragazza di giada lavora al telaio', '玉女穿梭'],
+  ['Ago in fondo al mare', '海底针'],
+  ['Ventaglio attraverso la schiena', '闪通臂'],
+  ['Girare, deviare, parare e pugno', '转身搬拦捶'],
+  ['Apparentemente chiudere', '如封似闭'],
+  ['Mani incrociate', '十字手'],
+  ['Chiusura', '收势']
+];
+
+const memoryStorage = {};
+function safeGetItem(key) {
+  try { return localStorage.getItem(key); } catch (e) { return memoryStorage[key] ?? null; }
+}
+function safeSetItem(key, value) {
+  try { localStorage.setItem(key, value); } catch (e) { memoryStorage[key] = value; }
+}
+
+const defaultData = { sessions: [], diary: [] };
+let data = defaultData;
+try {
+  const parsed = JSON.parse(safeGetItem('kaizenData') || 'null');
+  if (parsed && typeof parsed === 'object') data = parsed;
+} catch (e) {}
+if (!Array.isArray(data.sessions)) data.sessions = [];
+if (!Array.isArray(data.diary)) data.diary = [];
+
+let taiProgress = {};
+try {
+  const parsed = JSON.parse(safeGetItem('kaizenTaiProgress') || '{}');
+  if (parsed && typeof parsed === 'object') taiProgress = parsed;
+} catch (e) {}
+let taiReflection = safeGetItem('kaizenTaiReflection') || '';
+
+let germanData = { tests: [], draft: null };
+try {
+  const parsed = JSON.parse(safeGetItem('kaizenGerman') || '{}');
+  if (parsed && typeof parsed === 'object') germanData = Object.assign(germanData, parsed);
+} catch (e) {}
+if (!Array.isArray(germanData.tests)) germanData.tests = [];
+
+function save() { safeSetItem('kaizenData', JSON
