@@ -369,6 +369,13 @@ footer { text-align: center; color: var(--muted); font-size: 12px; padding: 24px
 <footer>KAIZEN · Crescere un passo alla volta</footer>
 
 <script>
+window.onerror = function(message, source, line, column) {
+  alert(
+    'ERRORE KAIZEN\n' +
+    message +
+    '\nRiga: ' + line
+  );
+};
 const names = [
   { id: 'german', name: 'Tedesco', emoji: '🇩🇪', color: '#4779b8' },
   { id: 'tai', name: 'Tai Chi', emoji: '☯️', color: '#16a36a' },
