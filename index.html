@@ -442,4 +442,652 @@ try {
 } catch (e) {}
 if (!Array.isArray(germanData.tests)) germanData.tests = [];
 
-function save() { safeSetItem('kaizenData', JSON
+function save() { safeSetItem('kaizenData', JSON.stringify(data)); }
+function saveGerman() { safeSetItem('kaizenGerman', JSON.stringify(germanData)); }
+function escapeText(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+function showTab(tab) {
+  document.querySelectorAll('main section').forEach(x => x.classList.add('hidden'));
+  const target = document.getElementById(tab);
+  if (target) target.classList.remove('hidden');
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  if (tab === 'calendarPage') renderCalendar();
+  if (tab === 'stats') renderStats();
+  if (tab === 'home') renderHome();
+}
+
+function openTai() {
+  document.querySelectorAll('main section').forEach(x => x.classList.add('hidden'));
+  document.getElementById('taiPage').classList.remove('hidden');
+  document.querySelectorAll('#nav button').forEach(b => b.classList.remove('active'));
+  renderTai();
+}
+
+function openGerman() {
+  document.querySelectorAll('main section').forEach(x => x.classList.add('hidden'));
+  document.getElementById('germanPage').classList.remove('hidden');
+  document.querySelectorAll('#nav button').forEach(b => b.classList.remove('active'));
+  renderGerman();
+}
+
+function add(id) {
+  let quality = null;
+  if (id === 'german' || id === 'med') {
+    quality = prompt('Qualità della pratica:\n1 = Basso\n2 = Medio\n3 = Ottimo');
+    if (quality === null) return;
+    const levels = { '1': 'Basso', '2': 'Medio', '3': 'Ottimo' };
+    if (!levels[quality]) {
+      alert('Inserisci 1, 2 oppure 3.');
+      return;
+    }
+    quality = levels[quality];
+  }
+  data.sessions.push({ id, date: new Date().toISOString(), quality });
+  save();
+  renderAll();
+}
+
+function kaizenPathPercent(path) {
+  const total = path.activities.reduce((sum, id) => {
+    return sum + data.sessions.filter(s => s.id === id).length;
+  }, 0);
+  return Math.min(100, total * 5);
+}
+
+function renderIdentity() {
+  const container = document.getElementById('kaizenIdentity');
+  if (!container) return;
+  container.innerHTML = `
+    <div class="card">
+      <h2>Il tuo cammino</h2>
+      <p class="muted">Tre dimensioni. Un unico percorso di crescita.</p>
+      <div class="grid2">
+        ${kaizenPaths.map(p => {
+          const value = kaizenPathPercent(p);
+          return `
+            <div class="metric">
+              <div style="font-size:29px">${p.icon}</div>
+              <h3>${escapeText(p.name)}</h3>
+              <div class="stat">${value}%</div>
+              <div class="muted">${escapeText(p.description)}</div>
+              <div class="progress"><span style="width:${value}%"></span></div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <h3>Il tuo livello</h3>
+      <div class="stat">Viandante · Livello 1</div>
+      <p class="muted">Ogni pratica contribuisce alla tua crescita. La continuità costruisce il percorso.</p>
+    </div>
+  `;
+}
+
+function renderPaths() {
+  document.getElementById('pathsList').innerHTML = names.map(p => {
+    const count = data.sessions.filter(s => s.id === p.id).length;
+    const extra = p.id === 'tai'
+      ? '<button class="secondary smallbtn" onclick="openTai()">Studia</button>'
+      : p.id === 'german'
+        ? '<button class="secondary smallbtn" onclick="openGerman()">Studia e verifica</button>'
+        : '';
+    return `
+      <div class="card">
+        <div class="item">
+          <div class="emoji">${p.emoji}</div>
+          <div class="info">
+            <b>${escapeText(p.name)}</b>
+            <div class="muted">${count} sessioni registrate</div>
+          </div>
+          ${extra}
+          <button class="primary smallbtn" onclick="add('${p.id}')">+ Registra</button>
+        </div>
+        <div class="progress"><span style="width:${Math.min(count * 8, 100)}%;background:${p.color}"></span></div>
+      </div>
+    `;
+  }).join('');
+}
+
+function getWeekStart(d) {
+  const x = new Date(d);
+  x.setHours(0, 0, 0, 0);
+  x.setDate(x.getDate() - (x.getDay() + 6) % 7);
+  return x;
+}
+
+function weekKey(d) {
+  const x = getWeekStart(d);
+  return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+}
+
+function renderHome() {
+  renderIdentity();
+  document.getElementById('todayLabel').textContent = new Date().toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
+  const thisWeek = weekKey(new Date());
+  const n = data.sessions.filter(s => weekKey(s.date) === thisWeek).length;
+  document.getElementById('weekCount').textContent = n + ' attività';
+  document.getElementById('weekSummary').textContent = n
+    ? `Hai registrato ${n} sessioni questa settimana. La continuità conta più della quantità.`
+    : 'Non hai ancora registrato attività questa settimana. Puoi iniziare anche con pochi minuti.';
+
+  const latest = germanData.tests[germanData.tests.length - 1];
+  const taiDone = movements.filter((_, i) => (taiProgress[i] || 'Da studiare') === 'Consolidato').length;
+  document.getElementById('dashboardMetrics').innerHTML = `
+    <div class="metric">
+      <div class="muted">Tedesco · ultima verifica</div>
+      <div class="stat">${latest ? latest.score + '/15' : '—'}</div>
+      <div class="tiny">${latest ? new Date(latest.date).toLocaleDateString('it-IT') : 'Da iniziare'}</div>
+    </div>
+    <div class="metric">
+      <div class="muted">Tai Chi · forma</div>
+      <div class="stat">${taiDone}/24</div>
+      <div class="tiny">Movimenti consolidati</div>
+    </div>
+    <div class="metric">
+      <div class="muted">Sessioni totali</div>
+      <div class="stat">${data.sessions.length}</div>
+      <div class="tiny">Nei sei percorsi</div>
+    </div>
+    <div class="metric">
+      <div class="muted">Pagine di diario</div>
+      <div class="stat">${data.diary.length}</div>
+      <div class="tiny">Riflessioni salvate</div>
+    </div>
+  `;
+
+  document.getElementById('nextStep').textContent = latest
+    ? 'Continua dal ripasso indicato nell’ultima verifica di tedesco, oppure scegli una pratica che ti faccia stare bene.'
+    : 'Inizia dal test diagnostico di tedesco oppure scegli liberamente uno dei sei percorsi.';
+
+  const c = makeActivityChart();
+  document.getElementById('dashboardChart').innerHTML = c.svg;
+  document.getElementById('chartLegend').innerHTML = c.legend;
+}
+
+function makeActivityChart() {
+  const weeks = [];
+  const now = getWeekStart(new Date());
+  for (let i = 7; i >= 0; i--) {
+    const d = new Date(now);
+    d.setDate(d.getDate() - i * 7);
+    weeks.push(d);
+  }
+  const series = names.map(p => ({
+    name: p.name,
+    color: p.color,
+    vals: weeks.map(w => data.sessions.filter(s => s.id === p.id && weekKey(s.date) === weekKey(w)).length)
+  }));
+  const max = Math.max(2, ...series.flatMap(s => s.vals));
+  const W = 340, H = 150, L = 25, R = 8, T = 10, B = 27;
+  const x = i => L + i * (W - L - R) / 7;
+  const y = v => T + (H - T - B) * (1 - v / max);
+
+  const grid = [0, Math.ceil(max / 2), max].map(v =>
+    `<line x1="${L}" y1="${y(v)}" x2="${W - R}" y2="${y(v)}" stroke="#999" opacity=".2"/>` +
+    `<text x="${L - 7}" y="${y(v) + 3}" text-anchor="end" font-size="9" fill="#a9b7aa">${v}</text>`
+  ).join('');
+
+  const lines = series.map(s =>
+    `<polyline points="${s.vals.map((v, i) => x(i) + ',' + y(v)).join(' ')}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>` +
+    s.vals.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="2.5" fill="${s.color}"/>`).join('')
+  ).join('');
+
+  const labels = weeks.map((w, i) =>
+    `<text x="${x(i)}" y="${H - 7}" text-anchor="middle" font-size="8" fill="#a9b7aa">${w.getDate()}/${w.getMonth() + 1}</text>`
+  ).join('');
+
+  const svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafico attività settimanali">${grid}${lines}${labels}</svg>`;
+  return {
+    svg,
+    legend: series.map(s => `<span><i style="background:${s.color}"></i>${escapeText(s.name)}</span>`).join('')
+  };
+}
+
+function renderStats() {
+  const taiDone = movements.filter((_, i) => (taiProgress[i] || 'Da studiare') === 'Consolidato').length;
+  document.getElementById('statsMetrics').innerHTML = `
+    <div class="metric"><div class="muted">Attività registrate</div><div class="stat">${data.sessions.length}</div></div>
+    <div class="metric"><div class="muted">Verifiche tedesco</div><div class="stat">${germanData.tests.length}</div></div>
+    <div class="metric"><div class="muted">Diario</div><div class="stat">${data.diary.length}</div></div>
+    <div class="metric"><div class="muted">Tai Chi consolidato</div><div class="stat">${taiDone}/24</div></div>
+  `;
+  const c = makeActivityChart();
+  document.getElementById('statsChart').innerHTML = c.svg;
+  document.getElementById('statsLegend').innerHTML = c.legend;
+  document.getElementById('germanChart').innerHTML = makeGermanChart();
+  document.getElementById('germanHistory').innerHTML = germanData.tests.length
+    ? germanData.tests.map(t => `<p>${new Date(t.date).toLocaleDateString('it-IT')} · <b>${t.score}/15 (${Math.round(t.score / 15 * 100)}%)</b></p>`).reverse().join('')
+    : 'Nessuna verifica completata.';
+  document.getElementById('taiStats').innerHTML = `${taiDone} movimenti consolidati su 24.`;
+}
+
+function makeGermanChart() {
+  const ts = germanData.tests.slice(-10);
+  if (!ts.length) return '<p class="muted">Completa la prima verifica per vedere il grafico.</p>';
+  const W = 330, H = 145, L = 28, R = 10, T = 12, B = 25;
+  const x = i => L + (ts.length === 1 ? 0 : i * (W - L - R) / Math.max(1, ts.length - 1));
+  const y = v => T + (H - T - B) * (1 - v / 15);
+  const grid = [0, 5, 10, 15].map(v =>
+    `<line x1="${L}" y1="${y(v)}" x2="${W - R}" y2="${y(v)}" stroke="#999" opacity=".2"/>` +
+    `<text x="${L - 7}" y="${y(v) + 3}" text-anchor="end" font-size="9" fill="#a9b7aa">${v}</text>`
+  ).join('');
+  const pts = ts.map((t, i) => x(i) + ',' + y(t.score)).join(' ');
+  const dots = ts.map((t, i) =>
+    `<circle cx="${x(i)}" cy="${y(t.score)}" r="3.5" fill="#4779b8"/>` +
+    `<text x="${x(i)}" y="${H - 7}" text-anchor="middle" font-size="8" fill="#a9b7aa">${i + 1}</text>`
+  ).join('');
+  return `<svg viewBox="0 0 ${W} ${H}">${grid}<polyline points="${pts}" fill="none" stroke="#4779b8" stroke-width="2.5"/>${dots}</svg><div class="tiny">Punteggio automatico su 15 · numero della verifica sull’asse orizzontale.</div>`;
+}
+
+let calMonth = new Date();
+calMonth.setDate(1);
+let selectedDate = new Date();
+
+function renderCalendarLegend() {
+  document.getElementById('calendarLegend').innerHTML = names.map(p =>
+    `<span><i style="background:${p.color}"></i>${escapeText(p.name)}</span>`
+  ).join('');
+}
+
+function renderCalendar() {
+  renderCalendarLegend();
+  const y = calMonth.getFullYear();
+  const m = calMonth.getMonth();
+  document.getElementById('monthTitle').textContent = calMonth.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
+  const first = (new Date(y, m, 1).getDay() + 6) % 7;
+  const days = new Date(y, m + 1, 0).getDate();
+  let html = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'].map(x => `<div class="tiny" style="text-align:center">${x}</div>`).join('');
+  for (let i = 0; i < first; i++) html += '<div></div>';
+  for (let d = 1; d <= days; d++) {
+    const date = new Date(y, m, d);
+    const key = date.toDateString();
+    const items = data.sessions.filter(s => new Date(s.date).toDateString() === key);
+    const isToday = key === new Date().toDateString();
+    const dots = names.filter(p => items.some(s => s.id === p.id)).map(p => `<i class="dot" style="background:${p.color}"></i>`).join('');
+    const hasTests = germanData.tests.some(t => new Date(t.date).toDateString() === key);
+    html += `<button class="day ${isToday ? 'today' : ''}" onclick="selectDay(${y},${m},${d})"><b>${d}</b><div>${dots}${hasTests ? '<span class="pill" style="padding:2px 4px">Test</span>' : ''}</div></button>`;
+  }
+  document.getElementById('calendar').innerHTML = html;
+  showSelectedDay(selectedDate);
+}
+
+function selectDay(y, m, d) {
+  selectedDate = new Date(y, m, d);
+  showSelectedDay(selectedDate);
+}
+
+function showSelectedDay(date) {
+  const k = date.toDateString();
+  const items = data.sessions.filter(s => new Date(s.date).toDateString() === k);
+  const tests = germanData.tests.filter(t => new Date(t.date).toDateString() === k);
+  const text = items.map(s => {
+    const p = names.find(x => x.id === s.id);
+    if (!p) return '';
+    return `${p.emoji} ${p.name}${s.quality ? ' · Qualità: ' + s.quality : ''}`;
+  }).filter(Boolean);
+  tests.forEach(t => {
+    text.push(`🇩🇪 Verifica tedesco: ${t.score}/15`);
+  });
+  document.getElementById('selectedDay').innerHTML =
+    `<b>${date.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</b>` +
+    `<p>${text.length ? text.map(escapeText).join('<br>') : 'Nessuna attività registrata.'}</p>`;
+}
+
+document.getElementById('prevMonth').onclick = () => {
+  calMonth.setMonth(calMonth.getMonth() - 1);
+  renderCalendar();
+};
+document.getElementById('nextMonth').onclick = () => {
+  calMonth.setMonth(calMonth.getMonth() + 1);
+  renderCalendar();
+};
+
+function renderTai() {
+  const statuses = ['Da studiare', 'Da ripassare', 'Consolidato'];
+  const done = movements.filter((_, i) => (taiProgress[i] || 'Da studiare') === 'Consolidato').length;
+  document.getElementById('taiCount').textContent = done + ' / 24 consolidati';
+  document.getElementById('taiBar').style.width = done / 24 * 100 + '%';
+  const groups = [
+    { title: 'Fondamenta e primi movimenti', start: 0, end: 5 },
+    { title: 'Prima parte della forma', start: 6, end: 11 },
+    { title: 'Seconda parte della forma', start: 12, end: 17 },
+    { title: 'Conclusione della forma', start: 18, end: 23 }
+  ];
+  document.getElementById('taiLessons').innerHTML = groups.map(g =>
+    `<div class="stage"><h3>${g.title}</h3>` +
+    movements.slice(g.start, g.end + 1).map((m, j) => {
+      const i = g.start + j;
+      const st = taiProgress[i] || 'Da studiare';
+      const q = encodeURIComponent('Yang style tai chi 24 form movement ' + (i + 1) + ' ' + m[0]);
+      return `
+        <div class="movement">
+          <h4>${i + 1}. ${escapeText(m[0])}</h4>
+          <div class="muted">${escapeText(m[1])}</div>
+          <p><a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">Cerca video del movimento ↗</a></p>
+          <select aria-label="Stato movimento ${i + 1}" onchange="setTaiStatus(${i},this.value)">
+            ${statuses.map(s => `<option ${s === st ? 'selected' : ''}>${s}</option>`).join('')}
+          </select>
+        </div>
+      `;
+    }).join('') +
+    `</div>`
+  ).join('');
+  document.getElementById('taiReflection').value = taiReflection;
+}
+
+function setTaiStatus(i, status) {
+  taiProgress[i] = status;
+  safeSetItem('kaizenTaiProgress', JSON.stringify(taiProgress));
+  renderTai();
+  renderHome();
+}
+
+document.getElementById('saveTaiReflection').onclick = () => {
+  taiReflection = document.getElementById('taiReflection').value.trim();
+  safeSetItem('kaizenTaiReflection', taiReflection);
+  document.getElementById('taiSaved').textContent = 'Riflessione salvata su questo dispositivo.';
+};
+
+const grammar = [
+  { q: 'Ich ___ Giovanni.', o: ['bin', 'bist', 'ist'], a: 0, t: 'Verbo sein' },
+  { q: 'Du ___ aus Italien.', o: ['komme', 'kommst', 'kommt'], a: 1, t: 'Presente' },
+  { q: 'Wir ___ heute Deutsch.', o: ['lernen', 'lernt', 'lerne'], a: 0, t: 'Presente' },
+  { q: 'Das ist ___ Buch.', o: ['ein', 'eine', 'einen'], a: 0, t: 'Articoli' },
+  { q: 'Ich habe ___ Bruder.', o: ['ein', 'einen', 'einem'], a: 1, t: 'Accusativo' },
+  { q: '___ heißt du?', o: ['Wie', 'Wo', 'Wer'], a: 0, t: 'Parole interrogative' },
+  { q: 'Ich ___ Kaffee.', o: ['trinke', 'trinkst', 'trinkt'], a: 0, t: 'Presente' },
+  { q: 'Heute ___ ich arbeiten.', o: ['muss', 'müssen', 'musst'], a: 0, t: 'Verbi modali' },
+  { q: 'Ich wohne ___ Perth.', o: ['in', 'an', 'auf'], a: 0, t: 'Preposizioni' },
+  { q: 'Er ___ müde.', o: ['bin', 'bist', 'ist'], a: 2, t: 'Verbo sein' }
+];
+const reading = [
+  { q: 'Wo wohnt Anna?', o: ['In Berlin', 'In Hamburg', 'In München'], a: 0, t: 'Comprensione' },
+  { q: 'Wie alt ist sie?', o: ['Zwanzig', 'Dreißig', 'Vierzig'], a: 1, t: 'Comprensione' },
+  { q: 'Was macht sie am Morgen?', o: ['Sie fährt Fahrrad', 'Sie liest ein Buch', 'Sie kocht'], a: 0, t: 'Comprensione' },
+  { q: 'Wo arbeitet sie?', o: ['In einer Schule', 'In einem Büro', 'In einem Krankenhaus'], a: 1, t: 'Comprensione' },
+  { q: 'Was macht sie am Wochenende?', o: ['Sie besucht Freunde', 'Sie arbeitet', 'Sie reist nach Italien'], a: 0, t: 'Comprensione' }
+];
+const translations = ['Mi chiamo Giovanni.', 'Vivo in Australia.', 'Oggi lavoro.', 'Domani studio tedesco.', 'Ho un fratello.'];
+let timerHandle = null;
+let secondsLeft = 2100;
+
+function renderGerman() {
+  const last = germanData.tests[germanData.tests.length - 1];
+  document.getElementById('germanLast').textContent = last
+    ? `Ultima verifica: ${new Date(last.date).toLocaleDateString('it-IT')} · ${last.score}/15 (${Math.round(last.score / 15 * 100)}%).`
+    : 'Nessuna verifica completata.';
+  const weak = {};
+  germanData.tests.forEach(t => (t.weak || []).forEach(w => { weak[w] = (weak[w] || 0) + 1; }));
+  const arr = Object.entries(weak).sort((a, b) => b[1] - a[1]);
+  document.getElementById('weakTopics').innerHTML = arr.length
+    ? arr.slice(0, 5).map(x => `<p>• ${escapeText(x[0])}: da ripassare (${x[1]} errori registrati)</p>`).join('')
+    : 'Completa la prima verifica per individuare gli argomenti da ripassare.';
+}
+
+function questionHtml(q, i) {
+  return `<div class="question"><p><b>${i + 1}.</b> ${escapeText(q.q)}</p>` +
+    q.o.map((o, j) => `<label class="option"><input type="radio" name="q${i}" value="${j}"> ${escapeText(o)}</label>`).join('') +
+    `</div>`;
+}
+
+function buildTest() {
+  const area = document.getElementById('testArea');
+  area.classList.remove('hidden');
+  secondsLeft = 2100;
+  const qs = grammar.concat(reading);
+  area.innerHTML = `
+    <div class="card">
+      <div class="row between"><b>Verifica diagnostica A1</b><span class="timer" id="timer">35:00</span></div>
+      <div class="progress"><span id="timerBar" style="width:100%"></span></div>
+      <p class="muted">Puoi lasciare vuote le risposte che non conosci. Il timer continua mentre la pagina è aperta.</p>
+      <h3>Parte 1 · Grammatica</h3>
+      ${grammar.map((q, i) => questionHtml(q, i)).join('')}
+      <h3>Parte 2 · Comprensione</h3>
+      <div class="note"><b>Anna wohnt in Berlin.</b><br>Sie ist dreißig Jahre alt. Am Morgen fährt sie mit dem Fahrrad zur Arbeit. Sie arbeitet in einem Büro. Am Wochenende besucht sie oft ihre Freunde.</div>
+      ${reading.map((q, i) => questionHtml(q, i + 10)).join('')}
+      <h3>Parte 3 · Traduzione</h3>
+      <p class="muted">Traduci queste frasi in tedesco.</p>
+      ${translations.map((q, i) => `<div class="question"><label>${i + 1}. ${escapeText(q)}</label><textarea class="answer" id="tr${i}" placeholder="Scrivi in tedesco..."></textarea></div>`).join('')}
+      <h3>Parte 4 · Produzione scritta</h3>
+      <p class="muted">Scrivi 5–8 frasi per presentarti: chi sei, dove vivi, cosa fai e cosa ti piace.</p>
+      <textarea id="production" placeholder="Ich heiße..."></textarea>
+      <button class="primary" id="submitTest">Concludi e prepara il rapporto</button>
+      <p class="tiny">Le risposte vengono salvate sul dispositivo mentre completi il test.</p>
+    </div>
+  `;
+
+  qs.forEach((_, i) => {
+    const saved = germanData.draft?.answers?.[i];
+    if (saved !== undefined) {
+      const el = document.querySelector(`input[name="q${i}"][value="${saved}"]`);
+      if (el) el.checked = true;
+    }
+  });
+  translations.forEach((_, i) => {
+    const el = document.getElementById('tr' + i);
+    if (el && germanData.draft?.translations?.[i]) el.value = germanData.draft.translations[i];
+  });
+  if (germanData.draft?.production) document.getElementById('production').value = germanData.draft.production;
+
+  area.querySelectorAll('input,textarea').forEach(el => el.addEventListener('change', saveDraft));
+  area.querySelectorAll('textarea').forEach(el => el.addEventListener('input', saveDraft));
+  document.getElementById('submitTest').onclick = () => finishTest(false);
+
+  if (timerHandle) clearInterval(timerHandle);
+  timerHandle = setInterval(tick, 1000);
+  tick();
+}
+
+function saveDraft() {
+  const answers = {};
+  for (let i = 0; i < 15; i++) {
+    const el = document.querySelector(`input[name="q${i}"]:checked`);
+    if (el) answers[i] = Number(el.value);
+  }
+  const tr = translations.map((_, i) => document.getElementById('tr' + i)?.value || '');
+  germanData.draft = {
+    answers,
+    translations: tr,
+    production: document.getElementById('production')?.value || '',
+    started: germanData.draft?.started || new Date().toISOString()
+  };
+  saveGerman();
+}
+
+function tick() {
+  secondsLeft--;
+  const el = document.getElementById('timer');
+  const bar = document.getElementById('timerBar');
+  if (!el || !bar) return;
+  const s = Math.max(0, secondsLeft);
+  el.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  bar.style.width = (s / 2100 * 100) + '%';
+  if (secondsLeft <= 0) {
+    clearInterval(timerHandle);
+    finishTest(true);
+  }
+}
+
+function finishTest(timeUp) {
+  if (timerHandle) clearInterval(timerHandle);
+  saveDraft();
+  const answers = germanData.draft?.answers || {};
+  const qs = grammar.concat(reading);
+  let score = 0;
+  const weak = [];
+  const details = [];
+  qs.forEach((q, i) => {
+    const chosen = answers[i];
+    const ok = chosen === q.a;
+    if (ok) score++;
+    else weak.push(q.t);
+    details.push(`${i + 1}. ${q.q} | risposta: ${chosen === undefined ? 'non data' : q.o[chosen]} | corretta: ${q.o[q.a]} | ${ok ? 'giusta' : 'errata'}`);
+  });
+  const test = {
+    date: new Date().toISOString(),
+    score,
+    weak: [...new Set(weak)],
+    answers,
+    translations: germanData.draft?.translations || [],
+    production: germanData.draft?.production || '',
+    details,
+    timeUp
+  };
+  germanData.tests.push(test);
+  germanData.draft = null;
+  saveGerman();
+
+  const weakText = test.weak.length
+    ? 'Argomenti da ripassare: ' + test.weak.map(escapeText).join(', ')
+    : 'Nessun argomento debole rilevato nelle domande automatiche.';
+
+  document.getElementById('testArea').innerHTML = `
+    <div class="card">
+      <h3>Verifica completata</h3>
+      <div class="stat">${score}/15 · ${Math.round(score / 15 * 100)}%</div>
+      <p>${score >= 13 ? 'Ottimo risultato nella parte automatica.' : score >= 10 ? 'Buona base: individuiamo gli argomenti da rinforzare.' : 'È un punto di partenza: useremo gli errori per costruire il ripasso.'}</p>
+      <p class="muted">${timeUp ? 'Tempo terminato.' : 'Hai concluso la prova.'} Le traduzioni e il testo devono ancora essere valutati.</p>
+      <div class="note">${weakText}</div>
+      <h3>Risposte aperte</h3>
+      <p class="muted">Il rapporto contiene le tue traduzioni e il testo. Copialo per la correzione completa.</p>
+      <button class="primary" id="copyReport">Copia rapporto</button>
+      <p id="copyStatus" class="muted"></p>
+      <button class="secondary" onclick="renderGerman()">Torna al percorso tedesco</button>
+    </div>
+  `;
+  document.getElementById('copyReport').onclick = () => copyReport(test);
+  renderGerman();
+  renderHome();
+}
+
+function copyReport(t) {
+  const text = `KAIZEN — VERIFICA TEDESCO A1\nData: ${new Date(t.date).toLocaleDateString('it-IT')}\nPunteggio automatico: ${t.score}/15 (${Math.round(t.score / 15 * 100)}%)\n\nDETTAGLIO DOMANDE\n${t.details.join('\n')}\n\nARGOMENTI DA RIPASSARE: ${t.weak.join(', ') || 'Nessuno emerso nei quiz'}\n\nTRADUZIONI\n${translations.map((q, i) => (i + 1) + '. ' + q + '\n   Mia risposta: ' + (t.translations[i] || '[vuota]')).join('\n')}\n\nPRODUZIONE SCRITTA\n${t.production || '[vuota]'}\n\nPer favore correggi le traduzioni e il testo in italiano, spiega gli errori, valuta grammatica, lessico e comprensibilità, stima il livello in modo prudente e prepara un piano di ripasso per la prossima settimana.`;
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(text)
+      .then(() => { document.getElementById('copyStatus').textContent = 'Rapporto copiato.'; })
+      .catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand('copy');
+    document.getElementById('copyStatus').textContent = 'Rapporto copiato.';
+  } catch (e) {
+    document.getElementById('copyStatus').textContent = 'Seleziona e copia il rapporto manualmente.';
+  }
+  ta.remove();
+}
+
+document.getElementById('startTest').onclick = () => {
+  if (germanData.draft && !confirm('Hai una verifica non terminata. Vuoi riprenderla?')) {
+    germanData.draft = null;
+    saveGerman();
+  }
+  buildTest();
+};
+
+document.getElementById('saveDiary').onclick = () => {
+  const box = document.getElementById('entry');
+  if (!box.value.trim()) return;
+  data.diary.push({ date: new Date().toLocaleDateString('it-IT'), text: box.value.trim() });
+  box.value = '';
+  save();
+  renderAll();
+};
+
+function renderDiary() {
+  document.getElementById('entries').innerHTML = data.diary.slice().reverse().map(e =>
+    `<div class="card"><b>${escapeText(e.date || '')}</b><p>${escapeText(e.text || '')}</p></div>`
+  ).join('');
+}
+
+document.getElementById('exportDataBtn').onclick = () => {
+  const backup = {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    kaizenData: data,
+    kaizenTaiProgress: taiProgress,
+    kaizenTaiReflection: taiReflection,
+    kaizenGerman: germanData
+  };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const day = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = `kaizen-backup-${day}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  document.getElementById('backupStatus').textContent = 'Backup esportato con successo.';
+};
+
+document.getElementById('importDataBtn').onclick = () => {
+  document.getElementById('importFileInput').click();
+};
+
+document.getElementById('importFileInput').onchange = (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result));
+      if (!parsed || typeof parsed !== 'object' || !parsed.kaizenData) {
+        throw new Error('Formato non valido');
+      }
+      if (!confirm('Importare questo backup? I dati attualmente salvati sul dispositivo verranno sostituiti.')) {
+        e.target.value = '';
+        return;
+      }
+      data = {
+        sessions: Array.isArray(parsed.kaizenData.sessions) ? parsed.kaizenData.sessions : [],
+        diary: Array.isArray(parsed.kaizenData.diary) ? parsed.kaizenData.diary : []
+      };
+      taiProgress = (parsed.kaizenTaiProgress && typeof parsed.kaizenTaiProgress === 'object') ? parsed.kaizenTaiProgress : {};
+      taiReflection = typeof parsed.kaizenTaiReflection === 'string' ? parsed.kaizenTaiReflection : '';
+      germanData = {
+        tests: Array.isArray(parsed.kaizenGerman?.tests) ? parsed.kaizenGerman.tests : [],
+        draft: parsed.kaizenGerman?.draft || null
+      };
+      save();
+      safeSetItem('kaizenTaiProgress', JSON.stringify(taiProgress));
+      safeSetItem('kaizenTaiReflection', taiReflection);
+      saveGerman();
+      renderAll();
+      renderStats();
+      document.getElementById('backupStatus').textContent = 'Backup importato con successo.';
+    } catch (err) {
+      document.getElementById('backupStatus').textContent = 'Errore: file JSON non valido.';
+    } finally {
+      e.target.value = '';
+    }
+  };
+  reader.readAsText(file);
+};
+
+function renderAll() {
+  renderPaths();
+  renderHome();
+  renderDiary();
+  renderGerman();
+}
+
+document.querySelectorAll('#nav button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+renderAll();
+</script>
+</body>
+</html>
