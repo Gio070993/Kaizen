@@ -322,7 +322,82 @@ footer { text-align: center; color: var(--muted); font-size: 12px; padding: 24px
     <div id="entries"></div>
   </section>
 
+<section id="warriorPage" class="hidden">
+  <button class="back" onclick="showTab('paths')">← Torna ai percorsi</button>
+  <h2>⚔️ Il Guerriero</h2>
+  <p class="muted">Costruisci il tuo corpo attraverso pratica, costanza e forza.</p>
+
+  <div class="card">
+    <div class="row between">
+      <b id="warriorLevel">Livello 1 · Novizio</b>
+      <span class="pill" id="warriorHours">0 / 1.000 ore</span>
+    </div>
+    <div class="progress"><span id="warriorBar" style="width:0%"></span></div>
+    <p class="muted" id="warriorRemaining">1.000 ore al prossimo livello</p>
+    <p class="tiny">Obiettivo finale: 10.000 ore di esperienza.</p>
+  </div>
+
+  <h3>Le tue statistiche</h3>
+  <div class="grid2" id="warriorStats"></div>
+
+  <div class="card">
+    <h3>Registra una sessione</h3>
+
+    <label for="warriorActivity">Attività</label>
+    <select id="warriorActivity">
+      <option value="muscolare">Allenamento muscolare</option>
+      <option value="cardio">Camminata / corsa</option>
+      <option value="tai">Tai Chi</option>
+      <option value="mobilita">Mobilità / stretching</option>
+      <option value="funzionale">Allenamento funzionale</option>
+    </select>
+
+    <label for="warriorDuration">Durata effettiva (minuti)</label>
+    <input id="warriorDuration" type="number" min="1" max="1440" placeholder="Es. 45">
+
+    <label for="warriorDate">Data</label>
+    <input id="warriorDate" type="date">
+
+    <label for="warriorNote">Note personali</label>
+    <textarea id="warriorNote" placeholder="Come è andata? Cosa hai migliorato?"></textarea>
+
+    <button class="primary" id="saveWarriorSession">Registra sessione</button>
+    <p id="warriorStatus" class="muted"></p>
+  </div>
+
+  <div class="card">
+    <h3>Verifica periodica</h3>
+    <p class="muted">Aggiorna le statistiche quando hai elementi concreti per valutare i tuoi progressi.</p>
+
+    <label for="warriorBody">Corpo · 1–100</label>
+    <input id="warriorBody" type="number" min="1" max="100" value="1">
+
+    <label for="warriorDiscipline">Disciplina · 1–100</label>
+    <input id="warriorDiscipline" type="number" min="1" max="100" value="1">
+
+    <label for="warriorStrength">Forza · 1–100</label>
+    <input id="warriorStrength" type="number" min="1" max="100" value="1">
+
+    <label for="warriorAssessmentNote">Osservazioni della verifica</label>
+    <textarea id="warriorAssessmentNote" placeholder="Risultati, miglioramenti e aspetti da sviluppare..."></textarea>
+
+    <button class="primary" id="saveWarriorAssessment">Aggiorna statistiche</button>
+    <p id="warriorAssessmentStatus" class="muted"></p>
+  </div>
+
+  <div class="card">
+    <h3>Storico degli allenamenti</h3>
+    <div id="warriorHistory" class="muted">Nessuna sessione registrata.</div>
+  </div>
+
+  <div class="card">
+    <h3>Storico delle verifiche</h3>
+    <div id="warriorAssessmentHistory" class="muted">Nessuna verifica effettuata.</div>
+  </div>
+</section>
+
   <section id="taiPage" class="hidden">
+  
     <button class="back" onclick="showTab('paths')">← Torna ai percorsi</button>
     <h2>Tai Chi Chuan · Stile Yang</h2>
     <p class="muted">Primo obiettivo: imparare e consolidare la forma semplificata 24 movimenti.</p>
@@ -442,6 +517,36 @@ try {
 } catch (e) {}
 let taiReflection = safeGetItem('kaizenTaiReflection') || '';
 
+let warriorData = {
+  sessions: [],
+  stats: {
+    body: 1,
+    discipline: 1,
+    strength: 1
+  },
+  assessments: []
+};
+
+try {
+  const parsed = JSON.parse(safeGetItem('kaizenWarrior') || 'null');
+
+  if (parsed && typeof parsed === 'object') {
+    warriorData = {
+      sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
+      stats: {
+        body: Number(parsed.stats?.body) || 1,
+        discipline: Number(parsed.stats?.discipline) || 1,
+        strength: Number(parsed.stats?.strength) || 1
+      },
+      assessments: Array.isArray(parsed.assessments) ? parsed.assessments : []
+    };
+  }
+} catch (e) {}
+
+function saveWarrior() {
+  safeSetItem('kaizenWarrior', JSON.stringify(warriorData));
+}
+
 let germanData = { tests: [], draft: null };
 try {
   const parsed = JSON.parse(safeGetItem('kaizenGerman') || '{}');
@@ -536,7 +641,18 @@ function renderIdentity() {
 }
 
 function renderPaths() {
-  document.getElementById('pathsList').innerHTML = names.map(p => {
+  document.getElementById('pathsList').innerHTML =
+  `<div class="card">
+    <div class="item">
+      <div class="emoji">⚔️</div>
+      <div class="info">
+        <b>Guerriero</b>
+        <div class="muted">Corpo, disciplina e forza</div>
+      </div>
+      <button class="primary smallbtn" onclick="openWarrior()">Apri percorso</button>
+    </div>
+  </div>` +
+  names.map(p => {
     const count = data.sessions.filter(s => s.id === p.id).length;
     const extra = p.id === 'tai'
       ? '<button class="secondary smallbtn" onclick="openTai()">Studia</button>'
@@ -845,7 +961,32 @@ function questionHtml(q, i) {
 function buildTest() {
   const area = document.getElementById('testArea');
   area.classList.remove('hidden');
-  secondsLeft = 2100;
+
+if (!germanData.draft) {
+
+  germanData.draft = {
+
+    answers: {},
+
+    translations: [],
+
+    production: '',
+
+    started: new Date().toISOString()
+
+  };
+
+  saveGerman();
+
+}
+
+const elapsed = Math.floor(
+
+  (Date.now() - new Date(germanData.draft.started).getTime()) / 1000
+
+);
+
+secondsLeft = Math.max(0, 2100 - elapsed);
   const qs = grammar.concat(reading);
   area.innerHTML = `
     <div class="card">
@@ -1027,19 +1168,28 @@ document.getElementById('exportDataBtn').onclick = () => {
     kaizenData: data,
     kaizenTaiProgress: taiProgress,
     kaizenTaiReflection: taiReflection,
-    kaizenGerman: germanData
+    kaizenGerman: germanData,
+    kaizenWarrior: warriorData
   };
-  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+
+  const blob = new Blob([JSON.stringify(backup, null, 2)], {
+    type: 'application/json'
+  });
+
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   const day = new Date().toISOString().slice(0, 10);
+
   a.href = url;
   a.download = `kaizen-backup-${day}.json`;
+
   document.body.appendChild(a);
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
-  document.getElementById('backupStatus').textContent = 'Backup esportato con successo.';
+
+  document.getElementById('backupStatus').textContent =
+    'Backup esportato con successo.';
 };
 
 document.getElementById('importDataBtn').onclick = () => {
@@ -1049,41 +1199,260 @@ document.getElementById('importDataBtn').onclick = () => {
 document.getElementById('importFileInput').onchange = (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
+
   const reader = new FileReader();
+
   reader.onload = () => {
     try {
       const parsed = JSON.parse(String(reader.result));
+
       if (!parsed || typeof parsed !== 'object' || !parsed.kaizenData) {
         throw new Error('Formato non valido');
       }
+
       if (!confirm('Importare questo backup? I dati attualmente salvati sul dispositivo verranno sostituiti.')) {
         e.target.value = '';
         return;
       }
+
       data = {
-        sessions: Array.isArray(parsed.kaizenData.sessions) ? parsed.kaizenData.sessions : [],
-        diary: Array.isArray(parsed.kaizenData.diary) ? parsed.kaizenData.diary : []
+        sessions: Array.isArray(parsed.kaizenData.sessions)
+          ? parsed.kaizenData.sessions : [],
+        diary: Array.isArray(parsed.kaizenData.diary)
+          ? parsed.kaizenData.diary : []
       };
-      taiProgress = (parsed.kaizenTaiProgress && typeof parsed.kaizenTaiProgress === 'object') ? parsed.kaizenTaiProgress : {};
-      taiReflection = typeof parsed.kaizenTaiReflection === 'string' ? parsed.kaizenTaiReflection : '';
+
+      taiProgress =
+        parsed.kaizenTaiProgress &&
+        typeof parsed.kaizenTaiProgress === 'object'
+          ? parsed.kaizenTaiProgress : {};
+
+      taiReflection =
+        typeof parsed.kaizenTaiReflection === 'string'
+          ? parsed.kaizenTaiReflection : '';
+
       germanData = {
-        tests: Array.isArray(parsed.kaizenGerman?.tests) ? parsed.kaizenGerman.tests : [],
+        tests: Array.isArray(parsed.kaizenGerman?.tests)
+          ? parsed.kaizenGerman.tests : [],
         draft: parsed.kaizenGerman?.draft || null
       };
+
+      warriorData = {
+        sessions: Array.isArray(parsed.kaizenWarrior?.sessions)
+          ? parsed.kaizenWarrior.sessions : [],
+        stats: {
+          body: Math.max(1, Math.min(100,
+            Number(parsed.kaizenWarrior?.stats?.body) || 1)),
+          discipline: Math.max(1, Math.min(100,
+            Number(parsed.kaizenWarrior?.stats?.discipline) || 1)),
+          strength: Math.max(1, Math.min(100,
+            Number(parsed.kaizenWarrior?.stats?.strength) || 1))
+        },
+        assessments: Array.isArray(parsed.kaizenWarrior?.assessments)
+          ? parsed.kaizenWarrior.assessments : []
+      };
+
       save();
       safeSetItem('kaizenTaiProgress', JSON.stringify(taiProgress));
       safeSetItem('kaizenTaiReflection', taiReflection);
       saveGerman();
+      saveWarrior();
+
       renderAll();
       renderStats();
-      document.getElementById('backupStatus').textContent = 'Backup importato con successo.';
-    } catch (err) {
-      document.getElementById('backupStatus').textContent = 'Errore: file JSON non valido.';
-    } finally {
-      e.target.value = '';
+
+      document.getElementById('backupStatus').textContent =
+        'Backup importato correttamente.';
+
+    } catch (error) {
+      alert('Impossibile importare il backup: ' + error.message);
     }
+
+    e.target.value = '';
   };
+
   reader.readAsText(file);
+};
+
+function openWarrior() {
+  document.querySelectorAll('main section').forEach(x => x.classList.add('hidden'));
+  document.getElementById('warriorPage').classList.remove('hidden');
+  document.querySelectorAll('#nav button').forEach(b => b.classList.remove('active'));
+  renderWarrior();
+}
+
+function warriorTotalHours() {
+  return warriorData.sessions.reduce((sum, session) => {
+    return sum + Number(session.duration || 0) / 60;
+  }, 0);
+}
+
+function renderWarrior() {
+  
+const hours = warriorTotalHours();
+
+const level = Math.min(10, Math.floor(hours / 1000) + 1);
+
+let progress;
+let remaining;
+
+if (hours >= 10000) {
+  progress = 100;
+  remaining = 0;
+} else if (hours >= 9000) {
+  progress = (hours - 9000) / 10;
+  remaining = 10000 - hours;
+} else {
+  progress = (hours % 1000) / 10;
+  remaining = 1000 - (hours % 1000);
+}
+
+
+  document.getElementById('warriorLevel').textContent =
+    'Livello ' + level + (level === 1 ? ' · Novizio' : '');
+
+  document.getElementById('warriorHours').textContent =
+    hours.toFixed(1) + ' / ' + (level === 10 ? '10.000' : (level * 1000).toLocaleString('it-IT')) + ' ore';
+
+  document.getElementById('warriorBar').style.width = progress + '%';
+
+  document.getElementById('warriorRemaining').textContent =
+
+  hours >= 10000
+
+    ? 'Hai raggiunto il livello massimo.'
+
+    : remaining.toFixed(1) + ' ore al prossimo livello';
+
+  const stats = [
+    { id: 'body', name: 'Corpo', emoji: '🏃' },
+    { id: 'discipline', name: 'Disciplina', emoji: '🧭' },
+    { id: 'strength', name: 'Forza', emoji: '💪' }
+  ];
+
+  document.getElementById('warriorStats').innerHTML = stats.map(s => {
+    const value = Math.max(1, Math.min(100, Number(warriorData.stats[s.id]) || 1));
+
+    return `
+      <div class="metric">
+        <div class="emoji">${s.emoji}</div>
+        <b>${s.name}</b>
+        <div class="stat">${value}/100</div>
+        <div class="progress">
+          <span style="width:${value}%"></span>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const dateInput = document.getElementById('warriorDate');
+
+if (!dateInput.value) {
+
+  const today = new Date();
+
+  dateInput.value =
+
+    today.getFullYear() + '-' +
+
+    String(today.getMonth() + 1).padStart(2, '0') + '-' +
+
+    String(today.getDate()).padStart(2, '0');
+
+}
+
+  document.getElementById('warriorHistory').innerHTML =
+    warriorData.sessions.length
+      ? warriorData.sessions.slice().reverse().map(s => `
+          <div class="movement">
+            <b>${escapeText(s.activity)}</b>
+            <div class="muted">${new Date(s.date).toLocaleDateString('it-IT')} · ${s.duration} minuti</div>
+            ${s.note ? `<p>${escapeText(s.note)}</p>` : ''}
+          </div>
+        `).join('')
+      : 'Nessuna sessione registrata.';
+
+  document.getElementById('warriorAssessmentHistory').innerHTML =
+    warriorData.assessments.length
+      ? warriorData.assessments.slice().reverse().map(a => `
+          <div class="movement">
+            <b>${new Date(a.date).toLocaleDateString('it-IT')}</b>
+            <p>Corpo: ${a.body}/100 · Disciplina: ${a.discipline}/100 · Forza: ${a.strength}/100</p>
+            ${a.note ? `<p>${escapeText(a.note)}</p>` : ''}
+          </div>
+        `).join('')
+      : 'Nessuna verifica effettuata.';
+
+  document.getElementById('warriorBody').value = warriorData.stats.body;
+  document.getElementById('warriorDiscipline').value = warriorData.stats.discipline;
+  document.getElementById('warriorStrength').value = warriorData.stats.strength;
+}
+
+document.getElementById('saveWarriorSession').onclick = () => {
+  const duration = Number(document.getElementById('warriorDuration').value);
+  const activitySelect = document.getElementById('warriorActivity');
+  const date = document.getElementById('warriorDate').value;
+  const note = document.getElementById('warriorNote').value.trim();
+
+  if (!Number.isFinite(duration) || duration < 1 || duration > 1440 || !date) {
+    alert('Inserisci una durata valida e una data.');
+    return;
+  }
+
+  const activityNames = {
+    muscolare: 'Allenamento muscolare',
+    cardio: 'Camminata / corsa',
+    tai: 'Tai Chi',
+    mobilita: 'Mobilità / stretching',
+    funzionale: 'Allenamento funzionale'
+  };
+
+  warriorData.sessions.push({
+    date: new Date(date + 'T12:00:00').toISOString(),
+    activity: activityNames[activitySelect.value],
+    duration,
+    note
+  });
+
+  saveWarrior();
+
+  document.getElementById('warriorDuration').value = '';
+  document.getElementById('warriorNote').value = '';
+  document.getElementById('warriorStatus').textContent = 'Sessione registrata correttamente.';
+
+  renderWarrior();
+};
+
+document.getElementById('saveWarriorAssessment').onclick = () => {
+  const body = Number(document.getElementById('warriorBody').value);
+  const discipline = Number(document.getElementById('warriorDiscipline').value);
+  const strength = Number(document.getElementById('warriorStrength').value);
+  const note = document.getElementById('warriorAssessmentNote').value.trim();
+
+  const values = [body, discipline, strength];
+
+  if (values.some(v => !Number.isInteger(v) || v < 1 || v > 100)) {
+    alert('Ogni statistica deve essere un numero intero da 1 a 100.');
+    return;
+  }
+
+  warriorData.stats = { body, discipline, strength };
+
+  warriorData.assessments.push({
+    date: new Date().toISOString(),
+    body,
+    discipline,
+    strength,
+    note
+  });
+
+  saveWarrior();
+
+  document.getElementById('warriorAssessmentNote').value = '';
+  document.getElementById('warriorAssessmentStatus').textContent =
+    'Verifica salvata correttamente.';
+
+  renderWarrior();
 };
 
 function renderAll() {
