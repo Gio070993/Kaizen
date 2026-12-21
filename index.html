@@ -739,11 +739,24 @@ function openCammino(id) {
       </div>
 
       <div class="movement">
-        <h3>🛠️ Progetti e sperimentazione</h3>
-        <p class="muted">Costruire, progettare e imparare facendo.</p>
-        <p class="tiny">Sezione da sviluppare insieme.</p>
-      </div>
-    `;
+
+  <h3>🛠️ I miei progetti</h3>
+
+  <p class="muted">Trasforma le tue idee in realtà.</p>
+
+  <button class="primary"
+
+    onclick="openProjectForm()">
+
+    + Nuovo progetto
+
+  </button>
+
+  <div id="projectForm" class="hidden"></div>
+
+  <div id="projectList"></div>
+
+</div>
   }
 
   if (id === 'filosofo') {
@@ -770,6 +783,10 @@ function openCammino(id) {
   }
 
   document.getElementById('camminoContent').innerHTML = content;
+
+if (id === 'creatore') {
+  renderProjects();
+}
 }
 function openTai() {
   document.querySelectorAll('main section').forEach(x => x.classList.add('hidden'));
@@ -1360,7 +1377,8 @@ document.getElementById('exportDataBtn').onclick = () => {
     kaizenTaiProgress: taiProgress,
     kaizenTaiReflection: taiReflection,
     kaizenGerman: germanData,
-    kaizenWarrior: warriorData
+    kaizenWarrior: warriorData,
+kaizenProjects: kaizenProjects
   };
 
   const blob = new Blob([JSON.stringify(backup, null, 2)], {
@@ -1447,10 +1465,17 @@ document.getElementById('importFileInput').onchange = (e) => {
       safeSetItem('kaizenTaiProgress', JSON.stringify(taiProgress));
       safeSetItem('kaizenTaiReflection', taiReflection);
       saveGerman();
-      saveWarrior();
+saveWarrior();
 
-      renderAll();
-      renderStats();
+if (Array.isArray(parsed.kaizenProjects)) {
+  kaizenProjects = parsed.kaizenProjects;
+  saveProjects();
+}
+
+closeProjectForm();
+renderProjects();
+renderAll();
+renderStats();
 
       document.getElementById('backupStatus').textContent =
         'Backup importato correttamente.';
@@ -1652,6 +1677,211 @@ document.getElementById('saveWarriorAssessment').onclick = () => {
 
   renderWarrior();
 };
+
+let kaizenProjects = [];
+
+try {
+  const savedProjects = JSON.parse(
+    safeGetItem('kaizenProjects') || '[]'
+  );
+
+  if (Array.isArray(savedProjects)) {
+    kaizenProjects = savedProjects;
+  }
+} catch (e) {}
+
+function saveProjects() {
+  safeSetItem(
+    'kaizenProjects',
+    JSON.stringify(kaizenProjects)
+  );
+}
+
+function openProjectForm(index = -1) {
+  const form = document.getElementById('projectForm');
+  if (!form) return;
+
+  const project = kaizenProjects[index] || {
+    name: '',
+    description: '',
+    notes: '',
+    progress: 0,
+    status: 'Da iniziare'
+  };
+
+  form.classList.remove('hidden');
+
+  form.innerHTML = `
+    <div class="card">
+      <h3>${index === -1
+        ? 'Nuovo progetto'
+        : 'Modifica progetto'}</h3>
+
+      <label>Nome del progetto</label>
+      <input id="projectName"
+        placeholder="Nome del progetto"
+        value="${escapeText(project.name)}">
+
+      <label>Descrizione</label>
+      <textarea id="projectDescription"
+        placeholder="Qual è il tuo obiettivo?">${escapeText(project.description)}</textarea>
+
+      <label>Avanzamento (%)</label>
+      <input id="projectProgress"
+        type="number"
+        min="0"
+        max="100"
+        value="${Number(project.progress) || 0}">
+
+      <label>Stato</label>
+      <select id="projectStatus">
+        ${['Da iniziare', 'In corso', 'Completato']
+          .map(s => `
+            <option ${s === project.status
+              ? 'selected' : ''}>${s}</option>
+          `).join('')}
+      </select>
+
+      <label>Note personali</label>
+      <textarea id="projectNotes"
+        placeholder="Idee, risultati e prossimi passi">${escapeText(project.notes)}</textarea>
+
+      <div class="row">
+        <button class="primary"
+          onclick="saveProject(${index})">
+          Salva progetto
+        </button>
+
+        <button class="secondary"
+          onclick="closeProjectForm()">
+          Annulla
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function closeProjectForm() {
+  const form = document.getElementById('projectForm');
+  if (!form) return;
+  form.classList.add('hidden');
+  form.innerHTML = '';
+}
+
+function saveProject(index) {
+  const name = document
+    .getElementById('projectName').value.trim();
+
+  if (!name) {
+    alert('Inserisci il nome del progetto.');
+    return;
+  }
+
+  let progress = Math.max(0, Math.min(100,
+    Number(document
+      .getElementById('projectProgress').value) || 0
+  ));
+
+  let status = document
+    .getElementById('projectStatus').value;
+
+  if (status === 'Completato') progress = 100;
+  if (progress === 100) status = 'Completato';
+
+  const project = {
+    name,
+    description: document
+      .getElementById('projectDescription').value.trim(),
+    notes: document
+      .getElementById('projectNotes').value.trim(),
+    progress,
+    status,
+    createdAt: kaizenProjects[index]?.createdAt
+      || new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  };
+
+  if (index === -1) {
+    kaizenProjects.push(project);
+  } else {
+    kaizenProjects[index] = project;
+  }
+
+  saveProjects();
+  closeProjectForm();
+  renderProjects();
+}
+
+function deleteProject(index) {
+  if (!confirm('Vuoi eliminare questo progetto?')) {
+    return;
+  }
+
+  kaizenProjects.splice(index, 1);
+  saveProjects();
+  closeProjectForm();
+  renderProjects();
+}
+
+function renderProjects() {
+  const list = document.getElementById('projectList');
+  if (!list) return;
+
+  if (!kaizenProjects.length) {
+    list.innerHTML = `
+      <p class="muted">
+        Nessun progetto. Inizia dalla tua prima idea.
+      </p>
+    `;
+    return;
+  }
+
+  list.innerHTML = kaizenProjects.map((p, i) => {
+    const progress = Math.max(0, Math.min(100,
+      Number(p.progress) || 0
+    ));
+
+    return `
+      <div class="card">
+        <div class="row between">
+          <h3>${escapeText(p.name)}</h3>
+          <span class="pill">
+            ${escapeText(p.status)}
+          </span>
+        </div>
+
+        <p>${escapeText(p.description)}</p>
+
+        <div class="progress">
+          <span style="width:${progress}%"></span>
+        </div>
+
+        <div class="muted">
+          ${progress}% completato
+        </div>
+
+        ${p.notes ? `
+          <p class="note">
+            ${escapeText(p.notes)}
+          </p>
+        ` : ''}
+
+        <div class="row">
+          <button class="secondary smallbtn"
+            onclick="openProjectForm(${i})">
+            Modifica
+          </button>
+
+          <button class="secondary smallbtn"
+            onclick="deleteProject(${i})">
+            Elimina
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
 
 function renderAll() {
   renderPaths();
