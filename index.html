@@ -149,7 +149,45 @@ label { font-size: 14px; font-weight: 600; }
   padding: 12px;
 }
 .metric .stat { font-size: 23px; }
+.path-card {
 
+  width: 100%;
+
+  text-align: left;
+
+  cursor: pointer;
+
+  color: #f2efe4;
+
+  transition: transform .2s, border-color .2s;
+
+  min-height: 145px;
+
+}
+
+.path-card:hover {
+
+  transform: translateY(-3px);
+
+  border-color: var(--gold);
+
+}
+
+.path-icon {
+
+  font-size: 38px;
+
+  margin-bottom: 10px;
+
+}
+
+.path-card h3 {
+
+  color: var(--gold);
+
+  margin: 5px 0;
+
+}
 .hidden { display: none !important; }
 .pill {
   display: inline-block;
@@ -259,7 +297,10 @@ footer { text-align: center; color: var(--muted); font-size: 12px; padding: 24px
       <div id="chartLegend" class="linekey"></div>
     </div>
   </section>
-
+<section id="camminoPage" class="hidden">
+  <button class="back" onclick="showTab('home')">← Torna alla schermata principale</button>
+  <div id="camminoContent"></div>
+</section>
   <section id="paths" class="hidden">
     <h2>I tuoi percorsi</h2>
     <p class="muted">Registra una sessione oppure apri la lezione dedicata.</p>
@@ -347,6 +388,7 @@ footer { text-align: center; color: var(--muted); font-size: 12px; padding: 24px
     <select id="warriorActivity">
       <option value="muscolare">Allenamento muscolare</option>
       <option value="cardio">Camminata / corsa</option>
+      <option value="piscina">Piscina / nuoto</option>
       <option value="tai">Tai Chi</option>
       <option value="mobilita">Mobilità / stretching</option>
       <option value="funzionale">Allenamento funzionale</option>
@@ -571,7 +613,118 @@ function showTab(tab) {
   if (tab === 'stats') renderStats();
   if (tab === 'home') renderHome();
 }
+function openCammino(id) {
+  const path = kaizenPaths.find(p => p.id === id);
+  if (!path) return;
 
+  document.querySelectorAll('main section').forEach(x =>
+    x.classList.add('hidden')
+  );
+
+  document.getElementById('camminoPage').classList.remove('hidden');
+
+  document.querySelectorAll('#nav button').forEach(b =>
+    b.classList.remove('active')
+  );
+
+  let content = '';
+
+  if (id === 'guerriero') {
+    content = `
+      <h2>⚔️ Il Guerriero</h2>
+      <p class="muted">Corpo, disciplina, forza e resistenza.</p>
+
+      <div class="movement">
+        <h3>🏋️ Palestra</h3>
+        <p class="muted">Forza e sviluppo muscolare.</p>
+        <button class="primary smallbtn"
+          onclick="openWarriorActivity('muscolare')">
+          Apri allenamento
+        </button>
+      </div>
+
+      <div class="movement">
+        <h3>🏊 Piscina</h3>
+        <p class="muted">Resistenza, respirazione e tecnica.</p>
+        <button class="primary smallbtn"
+          onclick="openWarriorActivity('piscina')">
+          Registra nuoto
+        </button>
+      </div>
+
+      <div class="movement">
+        <h3>☯️ Tai Chi</h3>
+        <p class="muted">Equilibrio, coordinazione e controllo.</p>
+        <button class="primary smallbtn" onclick="openTai()">
+          Apri Tai Chi
+        </button>
+      </div>
+
+      <div class="movement">
+        <h3>💪 Profilo del Guerriero</h3>
+        <p class="muted">Livelli, ore di allenamento e verifiche.</p>
+        <button class="primary smallbtn" onclick="openWarrior()">
+          Apri statistiche
+        </button>
+      </div>
+
+      <div class="movement">
+        <h3>🧘 Mobilità e resistenza</h3>
+        <p class="muted">Stretching, camminata e allenamento funzionale.</p>
+        <button class="primary smallbtn"
+          onclick="openWarriorActivity('mobilita')">
+          Registra pratica
+        </button>
+      </div>
+    `;
+  }
+
+  if (id === 'creatore') {
+    content = `
+      <h2>🎨 Il Creatore</h2>
+      <p class="muted">Immaginazione, arte e capacità di realizzare idee.</p>
+
+      <div class="movement">
+        <h3>🎨 Pittura</h3>
+        <p class="muted">Allenare occhio, tecnica ed espressione.</p>
+        <button class="primary smallbtn" onclick="add('paint')">
+          Registra pratica
+        </button>
+      </div>
+
+      <div class="movement">
+        <h3>🛠️ Progetti e sperimentazione</h3>
+        <p class="muted">Costruire, progettare e imparare facendo.</p>
+        <p class="tiny">Sezione da sviluppare insieme.</p>
+      </div>
+    `;
+  }
+
+  if (id === 'filosofo') {
+    content = `
+      <h2>🪷 Il Filosofo</h2>
+      <p class="muted">Conoscenza, consapevolezza e disciplina mentale.</p>
+
+      <div class="movement">
+        <h3>🇩🇪 Tedesco</h3>
+        <p class="muted">Dal livello A1 verso B1 e B2.</p>
+        <button class="primary smallbtn" onclick="openGerman()">
+          Apri percorso
+        </button>
+      </div>
+
+      <div class="movement">
+        <h3>🧘 Meditazione</h3>
+        <p class="muted">Presenza, attenzione e serenità.</p>
+        <button class="primary smallbtn" onclick="add('med')">
+          Registra pratica
+        </button>
+      </div>
+    `;
+  }
+
+  document.getElementById('camminoContent').innerHTML = content;
+}
 function openTai() {
   document.querySelectorAll('main section').forEach(x => x.classList.add('hidden'));
   document.getElementById('taiPage').classList.remove('hidden');
@@ -613,33 +766,36 @@ function kaizenPathPercent(path) {
 function renderIdentity() {
   const container = document.getElementById('kaizenIdentity');
   if (!container) return;
+
   container.innerHTML = `
     <div class="card">
-      <h2>Il tuo cammino</h2>
+      <h2>I tre cammini</h2>
       <p class="muted">Tre dimensioni. Un unico percorso di crescita.</p>
+
       <div class="grid2">
         ${kaizenPaths.map(p => {
           const value = kaizenPathPercent(p);
+
           return `
-            <div class="metric">
-              <div style="font-size:29px">${p.icon}</div>
+            <button class="metric path-card"
+              onclick="openCammino('${p.id}')">
+
+              <div class="path-icon">${p.icon}</div>
               <h3>${escapeText(p.name)}</h3>
-              <div class="stat">${value}%</div>
               <div class="muted">${escapeText(p.description)}</div>
-              <div class="progress"><span style="width:${value}%"></span></div>
-            </div>
+
+              <div class="progress">
+                <span style="width:${value}%"></span>
+              </div>
+
+              <div class="tiny">${value}% di progresso · Apri cammino →</div>
+            </button>
           `;
         }).join('')}
       </div>
     </div>
-    <div class="card">
-      <h3>Il tuo livello</h3>
-      <div class="stat">Viandante · Livello 1</div>
-      <p class="muted">Ogni pratica contribuisce alla tua crescita. La continuità costruisce il percorso.</p>
-    </div>
   `;
 }
-
 function renderPaths() {
   document.getElementById('pathsList').innerHTML =
   `<div class="card">
@@ -1273,7 +1429,13 @@ document.getElementById('importFileInput').onchange = (e) => {
 
   reader.readAsText(file);
 };
+function openWarriorActivity(activity) {
 
+  openWarrior();
+
+  document.getElementById('warriorActivity').value = activity;
+
+}
 function openWarrior() {
   document.querySelectorAll('main section').forEach(x => x.classList.add('hidden'));
   document.getElementById('warriorPage').classList.remove('hidden');
@@ -1402,6 +1564,7 @@ document.getElementById('saveWarriorSession').onclick = () => {
   const activityNames = {
     muscolare: 'Allenamento muscolare',
     cardio: 'Camminata / corsa',
+    piscina: 'Piscina / nuoto',
     tai: 'Tai Chi',
     mobilita: 'Mobilità / stretching',
     funzionale: 'Allenamento funzionale'
