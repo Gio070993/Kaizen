@@ -767,32 +767,46 @@ function renderIdentity() {
   const container = document.getElementById('kaizenIdentity');
   if (!container) return;
 
+  const identities = [
+    {
+      id: 'filosofo',
+      icon: '🪷',
+      name: 'Filosofo',
+      subtitle: 'Conoscenza e consapevolezza',
+      paths: 'Tedesco · Meditazione',
+      color: '#789bc5'
+    },
+    {
+      id: 'guerriero',
+      icon: '⚔️',
+      name: 'Guerriero',
+      subtitle: 'Forza e disciplina',
+      paths: 'Tai Chi · Palestra · Piscina',
+      color: '#65a987'
+    },
+    {
+      id: 'creatore',
+      icon: '🖌️',
+      name: 'Creatore',
+      subtitle: 'Immaginazione e costruzione',
+      paths: 'Pittura · Progetti · Bonsai',
+      color: '#c49a55'
+    }
+  ];
+
   container.innerHTML = `
-    <div class="card">
-      <h2>I tre cammini</h2>
-      <p class="muted">Tre dimensioni. Un unico percorso di crescita.</p>
-
-      <div class="grid2">
-        ${kaizenPaths.map(p => {
-          const value = kaizenPathPercent(p);
-
-          return `
-            <button class="metric path-card"
-              onclick="openCammino('${p.id}')">
-
-              <div class="path-icon">${p.icon}</div>
-              <h3>${escapeText(p.name)}</h3>
-              <div class="muted">${escapeText(p.description)}</div>
-
-              <div class="progress">
-                <span style="width:${value}%"></span>
-              </div>
-
-              <div class="tiny">${value}% di progresso · Apri cammino →</div>
-            </button>
-          `;
-        }).join('')}
-      </div>
+    <div class="identity-grid">
+      ${identities.map(item => `
+        <div class="identity-card"
+             onclick="openCammino('${item.id}')"
+             style="--identity-color:${item.color}">
+          <div class="identity-icon">${item.icon}</div>
+          <div class="identity-name">${item.name}</div>
+          <div class="identity-subtitle">${item.subtitle}</div>
+          <div class="identity-paths">${item.paths}</div>
+          <div class="identity-open">ESPLORA IL CAMMINO →</div>
+        </div>
+      `).join('')}
     </div>
   `;
 }
