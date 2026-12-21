@@ -757,6 +757,18 @@ textarea{min-height:100px}
 }
 
 </style>
+<style>
+.evolution-period{display:flex;gap:4px;margin:10px 0;flex-wrap:wrap}.evolution-period button{flex:1;padding:8px 4px;min-width:43px;font-size:12px}
+.evolution-period .chosen{background:linear-gradient(135deg,#e7ce91,#bd9650);color:#17251b;font-weight:bold}
+.evolution-head,.evolution-line{display:grid;grid-template-columns:minmax(0,1fr) 55px 65px;align-items:center;gap:5px;text-align:right}
+.evolution-head{font-size:11px;color:#dbc28f;padding:7px 8px}.evolution-head span:first-child{text-align:left}
+.evolution-line{width:100%;background:#10271d;border:1px solid #725b37;border-radius:7px;margin:4px 0;padding:8px;color:#efe2bd;font-size:13px;min-height:44px}
+.evolution-line span{text-align:left;display:flex;align-items:center;gap:6px;overflow-wrap:anywhere}.evolution-line i{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none}.evolution-line b{font-variant-numeric:tabular-nums}.evolution-line.off{opacity:.48}
+details{margin:12px 0}summary{cursor:pointer;padding:10px 0;color:#e5cc92;min-height:44px}
+.practice-dialog{width:calc(100% - 32px);max-width:420px;max-height:86dvh;overflow:auto;background:#152e22;color:#f4ead5;border:1px solid #b9975b;border-radius:12px;padding:20px;box-shadow:0 12px 50px #000a}
+.practice-dialog::backdrop{background:#07130ed9}.practice-dialog input,.practice-dialog select{font-size:16px}
+.reflection-text{white-space:pre-wrap;overflow-wrap:anywhere}.reflection-entry h3{overflow-wrap:anywhere}.reflection-entry .note{margin-bottom:12px}
+</style>
 </head>
 <body>
 <header class="renaissance-header">
@@ -814,8 +826,8 @@ textarea{min-height:100px}
       <button class="primary smallbtn" onclick="showTab('paths')">Vai ai percorsi</button>
     </div>
     <div class="card">
-      <h3>Andamento delle attività</h3>
-      <p class="muted">Numero di pratiche registrate per settimana. Le linee mostrano frequenza, non qualità.</p>
+      <h3>Evoluzione personale</h3>
+      <p class="muted">Indice di continuità: pratica, qualità e costanza nel tempo.</p>
       <div id="dashboardChart" class="chartwrap"></div>
       <div id="chartLegend" class="linekey"></div>
     </div>
@@ -848,10 +860,18 @@ textarea{min-height:100px}
     <h2>Le tue statistiche</h2>
     <div class="grid2" id="statsMetrics"></div>
     <div class="card">
-      <h3>Frequenza settimanale</h3>
-      <p class="muted">Quante sessioni hai registrato in ogni percorso.</p>
+      <h3>Evoluzione personale</h3>
+      <p class="muted">Indice di continuità e XP cumulativi per attività.</p>
       <div id="statsChart" class="chartwrap"></div>
       <div id="statsLegend" class="linekey"></div>
+      <details><summary>Frequenza settimanale (sessioni)</summary><div id="frequencyChart" class="chartwrap"></div><div id="frequencyLegend" class="linekey"></div></details>
+      <details class="decay-settings"><summary>Impostazioni del decadimento</summary>
+        <p class="muted">Punti = minuti ÷ 10 × qualità (Bassa 0,5 · Media 1 · Ottima 1,5). Le giornate concluse senza pratica sottraggono punti; minimo zero. I giorni precedenti vengono ricalcolati se cambi il valore. Le vecchie sessioni prive di durata valgono 20 minuti stimati; qualità mancante = media.</p>
+        <label for="decayValue">Punti persi per giorno inattivo</label>
+        <input id="decayValue" type="number" min="0" max="10" step="0.1" inputmode="decimal">
+        <button class="primary" onclick="saveDecay()">Salva impostazioni</button>
+        <p class="muted" id="decayStatus" role="status"></p>
+      </details>
     </div>
     <div class="card">
       <h3>Tedesco · andamento delle verifiche</h3>
@@ -920,6 +940,8 @@ textarea{min-height:100px}
     <label for="warriorDuration">Durata effettiva (minuti)</label>
     <input id="warriorDuration" type="number" min="1" max="1440" placeholder="Es. 45">
 
+    <label for="warriorQuality">Qualità della pratica</label>
+    <select id="warriorQuality"><option value="Basso">Bassa</option><option value="Medio" selected>Media</option><option value="Ottimo">Ottima</option></select>
     <label for="warriorDate">Data</label>
     <input id="warriorDate" type="date">
 
@@ -965,6 +987,7 @@ textarea{min-height:100px}
   
     <button class="back" onclick="showTab('paths')">← Torna ai percorsi</button>
     <h2>Tai Chi Chuan · Stile Yang</h2>
+    <button class="primary" onclick="add('tai')">Registra pratica</button>
     <p class="muted">Primo obiettivo: imparare e consolidare la forma semplificata 24 movimenti.</p>
     <div class="card">
       <div class="row between">
@@ -988,6 +1011,7 @@ textarea{min-height:100px}
   <section id="germanPage" class="hidden">
     <button class="back" onclick="showTab('paths')">← Torna ai percorsi</button>
     <h2>Tedesco · percorso verso B1/B2</h2>
+    <button class="primary" onclick="add('german')">Registra studio</button>
     <div class="note">Obiettivo indicativo: costruire un B1 solido in circa un anno e valutare l'avvicinamento al B2 in base ai risultati. Le verifiche di Kaizen non sono certificazioni ufficiali.</div>
     <div class="card">
       <div class="row between">
@@ -1005,6 +1029,16 @@ textarea{min-height:100px}
     <div id="testArea" class="hidden"></div>
   </section>
 </main>
+<dialog id="practiceDialog" class="practice-dialog">
+  <form id="practiceForm">
+    <h2 id="practiceTitle"></h2>
+    <input type="hidden" id="practiceId">
+    <label for="practiceDuration">Durata effettiva (minuti)</label><input id="practiceDuration" type="number" min="1" max="1440" step="1" required inputmode="numeric" placeholder="Es. 30">
+    <label for="practiceQuality">Qualità</label><select id="practiceQuality"><option value="Basso">Bassa</option><option value="Medio" selected>Media</option><option value="Ottimo">Ottima</option></select>
+    <label for="practiceDate">Data</label><input type="date" id="practiceDate" required>
+    <div class="row"><button class="primary" type="submit">Registra pratica</button><button class="secondary" type="button" onclick="document.getElementById('practiceDialog').close()">Annulla</button></div>
+  </form>
+</dialog>
 
 <footer>KAIZEN · Edizione Rinascimento · iPhone</footer>
 
@@ -1022,11 +1056,14 @@ const names = [
   { id: 'paint', name: 'Pittura', emoji: '🎨', color: '#c58b43' },
   { id: 'med', name: 'Meditazione', emoji: '🧘', color: '#9270b5' },
   { id: 'gym', name: 'Palestra', emoji: '🏋️', color: '#83b98a' },
-  { id: 'swim', name: 'Piscina', emoji: '🏊', color: '#6faac5' }
+  { id: 'swim', name: 'Piscina', emoji: '🏊', color: '#6faac5' },
+  { id: 'cardio', name: 'Camminata / corsa', emoji: '🚶', color: '#ecb65a' },
+  { id: 'mobility', name: 'Mobilità', emoji: '🤸', color: '#e593b2' },
+  { id: 'functional', name: 'Funzionale', emoji: '💪', color: '#e47865' }
 ];
 
 const kaizenPaths = [
-  { id: 'guerriero', name: 'Guerriero', icon: '⚔️', description: 'Corpo, disciplina e forza', activities: ['tai', 'gym', 'swim'] },
+  { id: 'guerriero', name: 'Guerriero', icon: '⚔️', description: 'Corpo, disciplina e forza', activities: ['tai', 'gym', 'swim', 'cardio', 'mobility', 'functional'] },
   { id: 'filosofo', name: 'Filosofo', icon: '🪷', description: 'Mente, conoscenza e consapevolezza', activities: ['german', 'med'] },
   { id: 'creatore', name: 'Creatore', icon: '🖌️', description: 'Arte, immaginazione e realizzazione', activities: ['paint'] }
 ];
@@ -1257,6 +1294,7 @@ function openCammino(id) {
         <button class="primary smallbtn" onclick="openGerman()">
           Apri percorso
         </button>
+        <button class="secondary smallbtn" onclick="add('german')">Registra studio</button>
       </div>
 
       <div class="movement">
@@ -1266,6 +1304,12 @@ function openCammino(id) {
           Registra pratica
         </button>
       </div>
+      <div class="movement">
+        <h3>Il libro delle riflessioni</h3>
+        <button class="primary" onclick="openReflectionForm()">+ Nuova riflessione</button>
+        <div id="reflectionForm" class="hidden"></div>
+        <div id="reflectionList"></div>
+      </div>
     `;
   }
 
@@ -1274,6 +1318,7 @@ function openCammino(id) {
 if (id === 'creatore') {
   renderProjects();
 }
+if(id==='filosofo')renderReflections();
 }
 function openTai() {
   window.scrollTo(0, 0);
@@ -1291,26 +1336,9 @@ function openGerman() {
   renderGerman();
 }
 
-function add(id) {
-  let quality = null;
-  if (id === 'german' || id === 'med') {
-    quality = prompt('Qualità della pratica:\n1 = Basso\n2 = Medio\n3 = Ottimo');
-    if (quality === null) return;
-    const levels = { '1': 'Basso', '2': 'Medio', '3': 'Ottimo' };
-    if (!levels[quality]) {
-      alert('Inserisci 1, 2 oppure 3.');
-      return;
-    }
-    quality = levels[quality];
-  }
-  data.sessions.push({ id, date: new Date().toISOString(), quality });
-  save();
-  renderAll();
-}
-
 function kaizenPathPercent(path) {
   const total = path.activities.reduce((sum, id) => {
-    return sum + data.sessions.filter(s => s.id === id).length;
+    return sum + practiceSessions().filter(s => s.id === id).length;
   }, 0);
   return Math.min(100, total * 5);
 }
@@ -1373,7 +1401,7 @@ function renderPaths() {
     </div>
   </div>` +
   names.map(p => {
-    const count = data.sessions.filter(s => s.id === p.id).length;
+    const count = practiceSessions().filter(s => s.id === p.id).length;
     const extra = p.id === 'tai'
       ? '<button class="secondary smallbtn" onclick="openTai()">Studia</button>'
       : p.id === 'german'
@@ -1414,7 +1442,7 @@ function renderHome() {
   renderDailyMissions();
   document.getElementById('todayLabel').textContent = new Date().toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
   const thisWeek = weekKey(new Date());
-  const n = data.sessions.filter(s => weekKey(s.date) === thisWeek).length;
+  const n = practiceSessions().filter(s => weekKey(s.date) === thisWeek).length;
   document.getElementById('weekCount').textContent = n + ' attività';
   document.getElementById('weekSummary').textContent = n
     ? `Hai registrato ${n} sessioni questa settimana. La continuità conta più della quantità.`
@@ -1435,8 +1463,8 @@ function renderHome() {
     </div>
     <div class="metric">
       <div class="muted">Sessioni totali</div>
-      <div class="stat">${data.sessions.length}</div>
-      <div class="tiny">Nei sei percorsi</div>
+      <div class="stat">${practiceSessions().length}</div>
+      <div class="tiny">In tutte le attività</div>
     </div>
     <div class="metric">
       <div class="muted">Pagine di diario</div>
@@ -1447,11 +1475,9 @@ function renderHome() {
 
   document.getElementById('nextStep').textContent = latest
     ? 'Continua dal ripasso indicato nell’ultima verifica di tedesco, oppure scegli una pratica che ti faccia stare bene.'
-    : 'Inizia dal test diagnostico di tedesco oppure scegli liberamente uno dei sei percorsi.';
+    : 'Inizia dal test diagnostico di tedesco oppure scegli liberamente una delle attività.';
 
-  const c = makeActivityChart();
-  document.getElementById('dashboardChart').innerHTML = c.svg;
-  document.getElementById('chartLegend').innerHTML = c.legend;
+  renderEvolution('home');
 }
 
 function makeActivityChart() {
@@ -1465,7 +1491,7 @@ function makeActivityChart() {
   const series = names.map(p => ({
     name: p.name,
     color: p.color,
-    vals: weeks.map(w => data.sessions.filter(s => s.id === p.id && weekKey(s.date) === weekKey(w)).length)
+    vals: weeks.map(w => practiceSessions().filter(s => s.id === p.id && weekKey(s.date) === weekKey(w)).length)
   }));
   const max = Math.max(2, ...series.flatMap(s => s.vals));
   const W = 340, H = 150, L = 25, R = 8, T = 10, B = 27;
@@ -1496,14 +1522,15 @@ function makeActivityChart() {
 function renderStats() {
   const taiDone = movements.filter((_, i) => (taiProgress[i] || 'Da studiare') === 'Consolidato').length;
   document.getElementById('statsMetrics').innerHTML = `
-    <div class="metric"><div class="muted">Attività registrate</div><div class="stat">${data.sessions.length}</div></div>
+    <div class="metric"><div class="muted">Attività registrate</div><div class="stat">${practiceSessions().length}</div></div>
     <div class="metric"><div class="muted">Verifiche tedesco</div><div class="stat">${germanData.tests.length}</div></div>
     <div class="metric"><div class="muted">Diario</div><div class="stat">${data.diary.length}</div></div>
     <div class="metric"><div class="muted">Tai Chi consolidato</div><div class="stat">${taiDone}/24</div></div>
   `;
-  const c = makeActivityChart();
-  document.getElementById('statsChart').innerHTML = c.svg;
-  document.getElementById('statsLegend').innerHTML = c.legend;
+  renderEvolution('stats');
+  const frequency=makeActivityChart();
+  document.getElementById('frequencyChart').innerHTML=frequency.svg;
+  document.getElementById('frequencyLegend').innerHTML=frequency.legend;
   document.getElementById('germanChart').innerHTML = makeGermanChart();
   document.getElementById('germanHistory').innerHTML = germanData.tests.length
     ? germanData.tests.map(t => `<p>${new Date(t.date).toLocaleDateString('it-IT')} · <b>${t.score}/15 (${Math.round(t.score / 15 * 100)}%)</b></p>`).reverse().join('')
@@ -1551,7 +1578,7 @@ function renderCalendar() {
   for (let d = 1; d <= days; d++) {
     const date = new Date(y, m, d);
     const key = date.toDateString();
-    const items = data.sessions.filter(s => new Date(s.date).toDateString() === key);
+    const items = practiceSessions().filter(s => new Date(s.date).toDateString() === key);
     const isToday = key === new Date().toDateString();
     const dots = names.filter(p => items.some(s => s.id === p.id)).map(p => `<i class="dot" style="background:${p.color}"></i>`).join('');
     const hasTests = germanData.tests.some(t => new Date(t.date).toDateString() === key);
@@ -1568,12 +1595,12 @@ function selectDay(y, m, d) {
 
 function showSelectedDay(date) {
   const k = date.toDateString();
-  const items = data.sessions.filter(s => new Date(s.date).toDateString() === k);
+  const items = practiceSessions().filter(s => new Date(s.date).toDateString() === k);
   const tests = germanData.tests.filter(t => new Date(t.date).toDateString() === k);
   const text = items.map(s => {
     const p = names.find(x => x.id === s.id);
     if (!p) return '';
-    return `${p.emoji} ${p.name}${s.quality ? ' · Qualità: ' + s.quality : ''}`;
+    return `${p.emoji} ${p.name}${s.duration ? ' · '+s.duration+' min' : ''}${s.quality ? ' · Qualità: ' + s.quality : ''}`;
   }).filter(Boolean);
   tests.forEach(t => {
     text.push(`🇩🇪 Verifica tedesco: ${t.score}/15`);
@@ -1885,14 +1912,16 @@ function renderDiary() {
 
 document.getElementById('exportDataBtn').onclick = () => {
   const backup = {
-    version: 2,
+    version: 3,
     exportedAt: new Date().toISOString(),
     kaizenData: data,
     kaizenTaiProgress: taiProgress,
     kaizenTaiReflection: taiReflection,
     kaizenGerman: germanData,
     kaizenWarrior: warriorData,
-kaizenProjects: kaizenProjects
+kaizenProjects: kaizenProjects,
+    kaizenReflections: reflections,
+    kaizenEvolution: evolution
   };
 
   const blob = new Blob([JSON.stringify(backup, null, 2)], {
@@ -1937,9 +1966,11 @@ document.getElementById('importFileInput').onchange = (e) => {
       if (hasProjects && (!Array.isArray(parsed.kaizenProjects) || parsed.kaizenProjects.some(p => !p || typeof p.name !== 'string' || !p.name.trim()))) {
         throw new Error('Elenco progetti non valido');
       }
-      const warning = hasProjects
-        ? 'Importare questo backup? I dati attuali, inclusi i progetti, verranno sostituiti.'
-        : 'Importare questo backup precedente? I progressi verranno sostituiti; i progetti attuali resteranno invariati.';
+      const hasReflections=Object.prototype.hasOwnProperty.call(parsed,'kaizenReflections');
+      const hasEvolution=Object.prototype.hasOwnProperty.call(parsed,'kaizenEvolution');
+      if(hasReflections && (!Array.isArray(parsed.kaizenReflections)||parsed.kaizenReflections.some(r=>!r||typeof r.title!=='string'||!r.title.trim()))) throw new Error('Elenco riflessioni non valido');
+      if(hasEvolution && !validDecay(parsed.kaizenEvolution?.decay)) throw new Error('Decadimento non valido');
+      const warning='Importare questo backup? I dati contenuti nel backup sostituiranno quelli attuali; progetti, riflessioni e impostazioni assenti nel backup resteranno invariati.';
       if (!confirm(warning)) {
         e.target.value = '';
         return;
@@ -1993,13 +2024,16 @@ if (Array.isArray(parsed.kaizenProjects)) {
   saveProjects();
 }
 
+if(hasReflections){reflections=parsed.kaizenReflections;saveReflections();}
+if(hasEvolution){evolution={decay:parsed.kaizenEvolution.decay};safeSetItem('kaizenEvolution',JSON.stringify(evolution));}
+closeReflectionForm();renderReflections();
 closeProjectForm();
 renderProjects();
 renderAll();
 renderStats();
 
       document.getElementById('backupStatus').textContent =
-        hasProjects ? 'Backup importato correttamente, progetti inclusi.' : 'Backup importato correttamente. Progetti conservati.';
+        'Backup importato correttamente. Le sezioni assenti sono state conservate.';
 
     } catch (error) {
       alert('Impossibile importare il backup: ' + error.message);
@@ -2090,6 +2124,7 @@ if (hours >= 10000) {
   }).join('');
 
   const dateInput = document.getElementById('warriorDate');
+  dateInput.max=localDateInput();
 
 if (!dateInput.value) {
 
@@ -2138,7 +2173,7 @@ document.getElementById('saveWarriorSession').onclick = () => {
   const date = document.getElementById('warriorDate').value;
   const note = document.getElementById('warriorNote').value.trim();
 
-  if (!Number.isFinite(duration) || duration < 1 || duration > 1440 || !date) {
+  if (!Number.isFinite(duration) || duration < 1 || duration > 1440 || !date || date > localDateInput()) {
     alert('Inserisci una durata valida e una data.');
     return;
   }
@@ -2156,6 +2191,7 @@ document.getElementById('saveWarriorSession').onclick = () => {
     date: new Date(date + 'T12:00:00').toISOString(),
     activity: activityNames[activitySelect.value],
     duration,
+    quality: document.getElementById('warriorQuality').value,
     note
   });
 
@@ -2166,6 +2202,7 @@ document.getElementById('saveWarriorSession').onclick = () => {
   document.getElementById('warriorStatus').textContent = 'Sessione registrata correttamente.';
 
   renderWarrior();
+  renderAll();
 };
 
 document.getElementById('saveWarriorAssessment').onclick = () => {
@@ -2436,6 +2473,154 @@ const navObserver = new MutationObserver(() => {
   });
 });
 navObserver.observe(document.getElementById('nav'), {subtree:true,attributes:true,attributeFilter:['class']});
+const activityMap = {'Allenamento muscolare':'gym','Camminata / corsa':'cardio','Piscina / nuoto':'swim','Tai Chi':'tai','Mobilità / stretching':'mobility','Allenamento funzionale':'functional'};
+const warriorCodes = {gym:'muscolare',cardio:'cardio',swim:'piscina',tai:'tai',mobility:'mobilita',functional:'funzionale'};
+const warriorLabels = Object.fromEntries(Object.entries(activityMap).map(([label,id])=>[id,label]));
+const qualityLevels = Object.assign(Object.create(null),{'Basso':0.5,'Medio':1,'Ottimo':1.5});
+const readJSON = (key,fallback) => { try { return JSON.parse(safeGetItem(key)) ?? fallback; } catch(e) { return fallback; } };
+function validDecay(value) { return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 10; }
+let savedEvolution = readJSON('kaizenEvolution', {});
+let evolution = {decay:validDecay(savedEvolution?.decay) ? savedEvolution.decay : 1};
+let reflections = readJSON('kaizenReflections', []);
+if (!Array.isArray(reflections)) reflections=[];
+reflections=reflections.filter(r=>r && typeof r.title==='string');
+const dayMS=86400000;
+function dayNumber(date) {
+  if(date===null || date===undefined || date==='') return NaN;
+  if (typeof date==='string' && /^\d{4}-\d{2}-\d{2}$/.test(date)) return Math.floor(Date.parse(date+'T00:00:00Z')/dayMS);
+  const d=new Date(date);
+  return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/dayMS);
+}
+function localDateInput() { return new Date(dayNumber(new Date())*dayMS).toISOString().slice(0,10); }
+function dayLabel(n) { return new Date(n*dayMS).toLocaleDateString('it-IT',{day:'numeric',month:'numeric',timeZone:'UTC'}); }
+function practiceSessions() {
+  return [...data.sessions.filter(s=>s && names.some(p=>p.id===s.id)), ...warriorData.sessions.filter(s=>s && Object.prototype.hasOwnProperty.call(activityMap,s.activity)).map(s=>({...s,id:activityMap[s.activity]}))];
+}
+function sessionMinutes(s) {
+  const n=Number(s.duration ?? s.minutes);
+  return Number.isFinite(n) && n>0 && n<=1440 ? n : 20;
+}
+function pointsFor(s) { return sessionMinutes(s)/10*(qualityLevels[s.quality] || 1); }
+function calculateEvolution(period='30', today=dayNumber(new Date())) {
+  const sessions=practiceSessions().map(s=>({...s,day:dayNumber(s.date)})).filter(s=>Number.isFinite(s.day)&&s.day>=-25567&&s.day<=today);
+  const earliest=sessions.reduce((min,s)=>Math.min(min,s.day),today);
+  const start=period==='all'?earliest:today-(Number(period)||30)+1;
+  const series=names.map(p=>{
+    const daily=new Map();
+    sessions.filter(s=>s.id===p.id).forEach(s=>daily.set(s.day,(daily.get(s.day)||0)+pointsFor(s)));
+    const days=[...daily.keys()].sort((a,b)=>a-b);
+    let value=0,xp=0,last=start-1;
+    for(const d of days) {
+      if(d>=start) break;
+      value=Math.max(0,value-evolution.decay*Math.max(0,d-last-1))+daily.get(d);
+      xp+=daily.get(d); last=d;
+    }
+    if(last<start-1) value=Math.max(0,value-evolution.decay*(start-1-last));
+    const vals=[];
+    for(let d=start;d<=today;d++){
+      if(daily.has(d)) {value+=daily.get(d);xp+=daily.get(d);}
+      else if(d<today) value=Math.max(0,value-evolution.decay);
+      vals.push(Math.round(value*100)/100);
+    }
+    return {...p, vals, xp:Math.round(xp*100)/100, current:vals[vals.length-1]||0};
+  });
+  return {start,today,series};
+}
+const chartPrefs={home:{period:'30',visible:new Set(names.map(p=>p.id))},stats:{period:'30',visible:new Set(names.map(p=>p.id))}};
+function fmtPoints(n) { return n.toLocaleString('it-IT',{maximumFractionDigits:2}); }
+function renderEvolution(which) {
+  const el=document.getElementById(which==='home'?'dashboardChart':'statsChart');
+  const prefs=chartPrefs[which], result=calculateEvolution(prefs.period);
+  const active=result.series.filter(p=>prefs.visible.has(p.id));
+  const n=result.today-result.start+1;
+  const W=340,H=200,L=34,R=13,T=12,B=30;
+  const max=Math.max(4, ...active.map(p=>p.vals.reduce((a,b)=>Math.max(a,b),0)));
+  const top=Math.ceil(max/4)*4;
+  const x=i=>L+(n===1?(W-L-R)/2:i*(W-L-R)/(n-1));
+  const y=v=>T+(H-T-B)*(1-v/top);
+  const grid=Array.from({length:5},(_,i)=>top*i/4).map(v=>`<line x1="${L}" y1="${y(v)}" x2="${W-R}" y2="${y(v)}" stroke="#a9b7aa" opacity=".23"/><text x="${L-5}" y="${y(v)+3}" text-anchor="end" fill="#e5d2a4" font-size="9">${fmtPoints(v)}</text>`).join('');
+  const ticks=[...new Set([0,Math.floor((n-1)/3),Math.floor((n-1)*2/3),n-1])];
+  const labels=ticks.map(i=>`<text x="${x(i)}" y="${H-8}" text-anchor="${i===0?'start':i===n-1?'end':'middle'}" fill="#e5d2a4" font-size="9">${dayLabel(result.start+i)}</text>`).join('');
+  const lines=active.map(p=>`<polyline points="${p.vals.map((v,i)=>x(i).toFixed(2)+','+y(v).toFixed(2)).join(' ')}" fill="none" stroke="${p.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(n-1)}" cy="${y(p.current)}" r="3" fill="${p.color}"/>`).join('');
+  el.innerHTML=`<div class="evolution-period" aria-label="Periodo">${[['7','7g'],['30','30g'],['90','90g'],['365','1 anno'],['all','Tutto']].map(([v,l])=>`<button type="button" class="secondary smallbtn ${prefs.period===v?'chosen':''}" aria-pressed="${prefs.period===v}" onclick="setEvolutionPeriod('${which}','${v}')">${l}</button>`).join('')}</div>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Indice di continuità giornaliero">${grid}${lines}${labels}</svg>
+    ${active.length?'':'<p class="muted">Seleziona almeno una linea.</p>'}
+    <div class="evolution-head"><span>Attività</span><span>Indice</span><span>XP totali</span></div>
+    <div class="evolution-series">${result.series.map(p=>`<button class="evolution-line ${prefs.visible.has(p.id)?'':'off'}" aria-pressed="${prefs.visible.has(p.id)}" onclick="toggleEvolutionLine('${which}','${p.id}')"><span><i style="background:${p.color}"></i>${escapeText(p.name)}</span><b>${fmtPoints(p.current)}</b><b>${fmtPoints(p.xp)}</b></button>`).join('')}</div>
+    <p class="tiny">Tocca un’attività per mostrare o nascondere la linea. XP totali: punti guadagnati prima del decadimento, dall’inizio.</p>`;
+  const legend=document.getElementById(which==='home'?'chartLegend':'statsLegend');
+  if(legend)legend.innerHTML='';
+  const setting=document.getElementById('decayValue');
+  if(setting && document.activeElement!==setting) setting.value=evolution.decay;
+}
+function setEvolutionPeriod(which,period){chartPrefs[which].period=period;renderEvolution(which);}
+function toggleEvolutionLine(which,id){const s=chartPrefs[which].visible;s.has(id)?s.delete(id):s.add(id);renderEvolution(which);}
+function saveDecay(){
+  const input=document.getElementById('decayValue');
+  const n=Number(input.value);
+  if(!input.value.trim() || !validDecay(n)){alert('Inserisci un valore da 0 a 10.');return;}
+  evolution.decay=n;safeSetItem('kaizenEvolution',JSON.stringify(evolution));
+  renderEvolution('home');renderEvolution('stats');
+  document.getElementById('decayStatus').textContent='Impostazione salvata. Storico ricalcolato.';
+}
+function add(id){
+  const p=names.find(p=>p.id===id);if(!p)return;
+  if(warriorCodes[id]) {openWarriorActivity(warriorCodes[id]);return;}
+  const d=document.getElementById('practiceDialog');
+  document.getElementById('practiceTitle').textContent=p.name;
+  document.getElementById('practiceId').value=id;
+  document.getElementById('practiceDuration').value='';
+  document.getElementById('practiceQuality').value='Medio';
+  document.getElementById('practiceDate').value=localDateInput();
+  document.getElementById('practiceDate').max=localDateInput();
+  d.showModal();
+}
+function savePractice(e){
+  e.preventDefault();
+  const id=document.getElementById('practiceId').value;
+  const duration=Number(document.getElementById('practiceDuration').value);
+  const quality=document.getElementById('practiceQuality').value;
+  const date=document.getElementById('practiceDate').value;
+  if(!names.some(p=>p.id===id)||!Number.isInteger(duration)||duration<1||duration>1440||!qualityLevels[quality]||!date||date>localDateInput())return;
+  data.sessions.push({id,date:new Date(date+'T12:00:00').toISOString(),duration,quality});
+  save();document.getElementById('practiceDialog').close();renderAll();
+}
+function saveReflections(){safeSetItem('kaizenReflections',JSON.stringify(reflections));}
+function closeReflectionForm(){const form=document.getElementById('reflectionForm');if(form){form.classList.add('hidden');form.innerHTML='';}}
+function openReflectionForm(i=-1){
+  const r=reflections[i]||{};
+  const form=document.getElementById('reflectionForm');
+  form.classList.remove('hidden');
+  form.innerHTML=`<form class="card" id="reflectionEditor">
+    <h3>${i<0?'Nuova riflessione':'Modifica riflessione'}</h3>
+    <label for="reflectionTitle">Titolo</label><input id="reflectionTitle" required value="${escapeText(r.title||'')}">
+    <label for="reflectionDate">Data</label><input type="date" id="reflectionDate" required value="${escapeText(r.date||localDateInput())}">
+    <label for="reflectionTopic">Argomento</label><input id="reflectionTopic" placeholder="Es. Stoicismo, serenità" value="${escapeText(r.topic||'')}">
+    <label for="reflectionText">Riflessione</label><textarea id="reflectionText" required rows="6">${escapeText(r.text||'')}</textarea>
+    <label for="reflectionNotes">Approfondimenti</label><textarea id="reflectionNotes" rows="4" placeholder="Nuove idee, letture, domande…">${escapeText(r.notes||'')}</textarea>
+    <div class="row"><button class="primary" type="submit">Salva riflessione</button><button type="button" class="secondary" onclick="closeReflectionForm()">Annulla</button></div>
+    </form>`;
+  document.getElementById('reflectionEditor').onsubmit=e=>{e.preventDefault();saveReflection(i);};
+  form.scrollIntoView({block:'start',behavior:'smooth'});
+}
+function saveReflection(i){
+  const field=id=>document.getElementById(id).value.trim();
+  const title=field('reflectionTitle'),text=field('reflectionText'),date=field('reflectionDate');
+  if(!title||!text||!date){alert('Inserisci titolo, data e riflessione.');return;}
+  const r={...reflections[i],title,date,topic:field('reflectionTopic'),text,notes:field('reflectionNotes'),updatedAt:new Date().toISOString()};
+  if(i<0)reflections.push(r);else reflections[i]=r;
+  saveReflections();closeReflectionForm();renderReflections();
+}
+function deleteReflection(i){if(confirm('Vuoi eliminare questa riflessione?')){reflections.splice(i,1);saveReflections();closeReflectionForm();renderReflections();}}
+function renderReflections(){
+  const el=document.getElementById('reflectionList');if(!el)return;
+  el.innerHTML=reflections.length?reflections.map((r,i)=>`<article class="card reflection-entry"><div class="row between"><h3>${escapeText(r.title)}</h3><span class="pill">${escapeText(r.date||'')}</span></div>${r.topic?`<p class="muted">${escapeText(r.topic)}</p>`:''}<p class="reflection-text">${escapeText(r.text||'')}</p>${r.notes?`<div class="note reflection-text"><b>Approfondimenti</b>\n${escapeText(r.notes)}</div>`:''}<div class="row"><button class="secondary smallbtn" onclick="openReflectionForm(${i})">Modifica</button><button class="secondary smallbtn" onclick="deleteReflection(${i})">Elimina</button></div></article>`).reverse().join(''):'<p class="muted">Nessuna riflessione salvata.</p>';
+}
+document.getElementById('practiceForm').addEventListener('submit',savePractice);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderHome();renderStats();}});
+setInterval(()=>{const today=dayNumber(new Date());if(today!==lastEvolutionDay){lastEvolutionDay=today;renderHome();renderStats();}},60000);
+let lastEvolutionDay=dayNumber(new Date());
+
 document.querySelector('#nav button.active').setAttribute('aria-current','page');
 renderAll();
 </script>
