@@ -808,8 +808,6 @@ function kaizenPathPercent(path) {
   }, 0);
   return Math.min(100, total * 5);
 }
-
-
 function renderIdentity() {
   const container = document.getElementById('kaizenIdentity');
   if (!container) return;
@@ -823,30 +821,16 @@ function renderIdentity() {
   container.innerHTML = `
     <div class="identity-grid">
       ${identities.map(item => `
-        <div class="identity-card"
-             onclick="openCammino('${item.id}')">
+        <button type="button"
+                class="identity-card"
+                onclick="openCammino('${item.id}')">
           <div class="identity-icon">${item.icon}</div>
           <div class="identity-name">${item.name}</div>
-        </div>
+        </button>
       `).join('')}
     </div>
   `;
 }
-  container.innerHTML = `
-    <div class="identity-grid">
-      ${identities.map(item => `
-        <div class="identity-card"
-             onclick="openCammino('${item.id}')"
-             style="--identity-color:${item.color}">
-          <div class="identity-icon">${item.icon}</div>
-          <div class="identity-name">${item.name}</div>
-          <div class="identity-subtitle">${item.subtitle}</div>
-          <div class="identity-paths">${item.paths}</div>
-          <div class="identity-open">ESPLORA IL CAMMINO →</div>
-        </div>
-      `).join('')}
-    </div>
-  `;
 }
 function renderPaths() {
   document.getElementById('pathsList').innerHTML =
