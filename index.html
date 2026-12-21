@@ -248,119 +248,50 @@ footer { text-align: center; color: var(--muted); font-size: 12px; padding: 24px
   .card { padding: 14px; }
 }
 .identity-grid {
-
   display: grid;
-
   grid-template-columns: repeat(3, minmax(0, 1fr));
-
   gap: 12px;
-
   margin: 18px 0;
-
 }
 
 .identity-card {
-
-  background: linear-gradient(155deg, #1c3529, #10251b);
-
-  border: 1px solid var(--identity-color);
-
+  aspect-ratio: 1 / 1;
+  background: linear-gradient(145deg, #203c2d, #10251b);
+  border: 1px solid #b79559;
   border-radius: 16px;
-
-  padding: 18px 12px;
-
-  min-height: 185px;
-
   display: flex;
-
   flex-direction: column;
-
   align-items: center;
-
   justify-content: center;
-
-  text-align: center;
-
+  gap: 12px;
   cursor: pointer;
-
   transition: transform .2s, background .2s;
-
 }
 
 .identity-card:active {
-
-  transform: scale(.97);
-
+  transform: scale(.96);
 }
 
 .identity-icon {
-
-  font-size: 38px;
-
-  margin-bottom: 10px;
-
+  font-size: clamp(32px, 8vw, 48px);
 }
 
 .identity-name {
-
-  color: var(--identity-color);
-
+  color: #d2b477;
   font-family: 'Cormorant Garamond', serif;
-
-  font-size: 23px;
-
+  font-size: clamp(12px, 3vw, 18px);
   font-weight: 600;
-
-}
-
-.identity-subtitle {
-
-  color: #e5e1d5;
-
-  font-size: 11px;
-
-  margin-top: 6px;
-
-}
-
-.identity-paths {
-
-  color: #a9b5aa;
-
-  font-size: 10px;
-
-  margin-top: 12px;
-
-  line-height: 1.5;
-
-}
-
-.identity-open {
-
-  color: var(--identity-color);
-
-  font-size: 9px;
-
   letter-spacing: 1px;
-
-  margin-top: 14px;
-
 }
 
 @media (max-width: 600px) {
-
   .identity-grid {
-
-    grid-template-columns: 1fr;
-
+    gap: 8px;
   }
 
   .identity-card {
-
-    min-height: 145px;
-
+    border-radius: 12px;
   }
-
 }
 </style>
 </head>
@@ -878,35 +809,29 @@ function kaizenPathPercent(path) {
   return Math.min(100, total * 5);
 }
 
+
 function renderIdentity() {
   const container = document.getElementById('kaizenIdentity');
   if (!container) return;
 
   const identities = [
-    {
-      id: 'filosofo',
-      icon: '🪷',
-      name: 'Filosofo',
-      subtitle: 'Conoscenza e consapevolezza',
-      paths: 'Tedesco · Meditazione',
-      color: '#789bc5'
-    },
-    {
-      id: 'guerriero',
-      icon: '⚔️',
-      name: 'Guerriero',
-      subtitle: 'Forza e disciplina',
-      paths: 'Tai Chi · Palestra · Piscina',
-      color: '#65a987'
-    },
-    {
-      id: 'creatore',
-      icon: '🖌️',
-      name: 'Creatore',
-      subtitle: 'Immaginazione e costruzione',
-      paths: 'Pittura · Progetti · Bonsai',
-      color: '#c49a55'
-    }
+    { id: 'guerriero', icon: '⚔️', name: 'GUERRIERO' },
+    { id: 'creatore', icon: '🖌️', name: 'CREATORE' },
+    { id: 'filosofo', icon: '🪷', name: 'FILOSOFO' }
+  ];
+
+  container.innerHTML = `
+    <div class="identity-grid">
+      ${identities.map(item => `
+        <div class="identity-card"
+             onclick="openCammino('${item.id}')">
+          <div class="identity-icon">${item.icon}</div>
+          <div class="identity-name">${item.name}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
   ];
 
   container.innerHTML = `
